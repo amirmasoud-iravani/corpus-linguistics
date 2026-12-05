@@ -2,7 +2,7 @@
 
 **Course:** Corpus Linguistics: Method, Analysis, Interpretation (Lancaster University)  
 **Lead Lecturer:** Dr. Dana Gablasova ([CASS](http://cass.lancs.ac.uk/), Lancaster University)  
-**Focus:** Learner corpora, corpus-informed and corpus-based teaching materials, data-driven learning (DDL), CQPweb collocation analysis, and spoken learner English.
+**Focus:** Learner corpora, corpus-informed and corpus-based teaching materials, data-driven learning (DDL), CQPweb collocation analysis, and spoken learner English. 
 
 ---
 
