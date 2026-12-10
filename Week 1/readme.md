@@ -1,427 +1,528 @@
-# 📚 Corpus Linguistics: Method, Analysis, Interpretation (Week 1)
+# Week 1: Foundations of Corpus Linguistics, Frequency, Concordancing & AI
 
-*Course delivered by Lancaster University (ESRC Centre for Corpus Approaches to Social Science — CASS)*
-
-Welcome to the Week 1 repository module for **Corpus Linguistics and New Technologies: Data, Language, Society**. This introductory module establishes the theoretical, historical, and methodological foundations of corpus linguistics—guiding learners from foundational principles to empirical applications in public discourse analysis, sociolinguistics, healthcare, language learning, and language testing. We define what a corpus is, trace the discipline's evolution from 18th-century hand-compiled concordances and 1960s mainframe punch cards to modern billion-word datasets, examine core analytical lenses (**concordance**, **frequency**, **dispersion**, **Zipf's law**, and **semantic prosody**), evaluate the relationship between **corpus linguistics and generative AI/LLMs**, and walk through hands-on practical labs, worksheets, statistical research design, and community research in **`#LancsBox X`**.
-
----
-
-## 📑 Table of Contents
-
-1. [What is Corpus Linguistics? Definitions & Historical Milestones](#-1-what-is-corpus-linguistics-definitions--historical-milestones)
-   * [1.1 Defining a Corpus](#11-defining-a-corpus)
-   * [1.2 Historical Milestones: From Cruden's Bible to `#LancsBox X`](#12-historical-milestones-from-crudens-bible-to-lancsbox-x)
-2. [Core Analytical Lenses: Concordance, Frequency, and Meaning](#-2-core-analytical-lenses-concordance-frequency-and-meaning)
-   * [2.1 Concordances (KWIC), Semantic Prosody & Annotation](#21-concordances-kwic-semantic-prosody--annotation)
-   * [2.2 Absolute Frequency, Relative Frequency, Dispersion & Zipf's Law](#22-absolute-frequency-relative-frequency-dispersion--zipfs-law)
-   * [2.3 Search Precision: Simple, Wildcard, Smart, and CQL Queries](#23-search-precision-simple-wildcard-smart-and-cql-queries)
-3. [Corpora and Artificial Intelligence (LLMs)](#-3-corpora-and-artificial-intelligence-llms)
-   * [3.1 Theoretical Frameworks: Turing's Imitation Game vs. Searle's Chinese Room](#31-theoretical-frameworks-turings-imitation-game-vs-searles-chinese-room)
-   * [3.2 Three Approaches to Language Modelling](#32-three-approaches-to-language-modelling)
-   * [3.3 Empirical Tests: Why ChatGPT Cannot Replace Corpus Tools](#33-empirical-tests-why-chatgpt-cannot-replace-corpus-tools)
-4. [Practical Lab: Getting Started & Using the `KWIC` Tool in `#LancsBox X`](#-4-practical-lab-getting-started--using-the-kwic-tool-in-lancsbox-x)
-   * [4.1 Installation, Workspace Setup & Adding Corpora](#41-installation-workspace-setup--adding-corpora)
-   * [4.2 Mastering the `KWIC` Tool & Summary Tables](#42-mastering-the-kwic-tool--summary-tables)
-   * [4.3 Worksheet 1 Summary & CQL Reference Guide](#43-worksheet-1-summary--cql-reference-guide)
-5. [Foundations of Corpus Statistics & Research Design (Brezina, 2018, Ch. 1)](#-5-foundations-of-corpus-statistics--research-design-brezina-2018-ch-1)
-   * [5.1 Corpus Linguistics as a Scientific Method](#51-corpus-linguistics-as-a-scientific-method)
-   * [5.2 Corpus Design, Sampling Frames, and Seven Types of Bias](#52-corpus-design-sampling-frames-and-seven-types-of-bias)
-   * [5.3 Three Core Research Designs & The Four Dimensions of Analysis](#53-three-core-research-designs--the-four-dimensions-of-analysis)
-   * [5.4 Case Study: Do Fiction Writers Use More Adjectives Than Academics?](#54-case-study-do-fiction-writers-use-more-adjectives-than-academics)
-6. [Expert Conversations: Healthcare Discourse, Transcription & Lancaster Origins](#-6-expert-conversations-healthcare-discourse-transcription--lancaster-origins)
-   * [6.1 Prof. Elena Semino: Healthcare Communication & The McGill Pain Questionnaire](#61-in-conversation-with-prof-elena-semino-healthcare-communication--the-mcgill-pain-questionnaire)
-   * [6.2 Ruth Avon: The Art and Science of Spoken Corpus Transcription](#62-in-conversation-with-ruth-avon-the-art-and-science-of-spoken-corpus-transcription)
-   * [6.3 Prof. Tony McEnery: Forty Years at Lancaster, Symbolic AI vs. Corpora, and CASS](#63-in-conversation-with-prof-tony-mcenery-forty-years-at-lancaster-symbolic-ai-vs-corpora-and-cass)
-7. [Community Research Showcase, Troubleshooting FAQ & Study Pathways](#-7-community-research-showcase-troubleshooting-faq--study-pathways)
-   * [7.1 Cohort Research Projects](#71-cohort-research-projects)
-   * [7.2 Software & Methodology FAQ](#72-software--methodology-faq)
-   * [7.3 Further Study at Lancaster University & Core References](#73-further-study-at-lancaster-university--core-references)
+> **Course:** Corpus Linguistics and New Technologies: Data, Language, Society (8-Week Course)  
+> **Adapted from:** Lancaster University & the ESRC Centre for Corpus Approaches to Social Science ([CASS](https://cass.lancs.ac.uk/))  
+> **Lead Instructor:** Prof. Vaclav Brezina  
+> **Target Audience:** Beginner to Intermediate (designed for MSc students in NLP & Computational Linguistics)
 
 ---
 
-## 🏛️ 1. What is Corpus Linguistics? Definitions & Historical Milestones
+## Overview & Learning Objectives
 
-*Based on Lectures 1.1, 1.5, & 1.24 by Prof. Vaclav Brezina*
+Welcome to **Week 1** of this 8-week course on Corpus Linguistics. Long before the current wave of generative AI and Large Language Models (LLMs), corpus linguistics pioneered the computational analysis of millions—and now billions—of words of real-world language. For NLP and computational linguistics students, corpus linguistics provides the empirical, transparent, and linguistically grounded methodology that complements modern machine learning pipelines.
 
-### 1.1 Defining a Corpus
+By the end of Week 1, you will be able to:
 
-According to **McEnery, Xiao, and Tono (2006)** (and **Brezina & McEnery, 2020**), a **corpus** (plural: **corpora**) is:
+- Define what a **corpus** is and explain its four core criteria (*electronic*, *naturally occurring*, *selective*, *representative*).
+- Trace the historical evolution of corpus linguistics from manual concordances and punch cards to modern billion-word corpora and `#LancsBox X`.
+- Analyze word meaning and usage patterns using **KWIC (KeyWord In Context)** concordances and identify **semantic prosody**.
+- Compute and report **absolute frequency**, **relative (normalized) frequency**, and **text dispersion**, and explain why **Zipf's law** drives data sparsity in NLP.
+- Critically evaluate the strengths and limitations of **LLMs vs. corpus tools** using empirical evidence, replicability, and transparency.
+- Install and run **`#LancsBox X`** to execute simple, wildcard, smart, and **Corpus Query Language (CQL)** searches on the **British National Corpus 2014 (BNC2014)**.
+- Apply foundational **statistical thinking**, **research designs**, and **bias-awareness** principles to corpus-based research.
 
-> *"A collection of electronic, naturally occurring texts (written or spoken) which are selected to be representative of a particular language or language variety."*
-
-This definition rests on **four essential criteria**:
-1. **Electronic (Machine-Readable):** Stored digitally so specialized software can search, annotate, and quantify patterns across millions or billions of words.
-2. **Naturally Occurring:** Captures authentic language produced in real-world social contexts (conversations, books, newspapers, web pages), rather than artificial sentences invented by a linguist or elicited in a lab.
-3. **Selected (Sampled):** Because daily global language production runs into trillions of words, corpus builders sample systematically according to explicit design principles.
-4. **Representative:** Designed to reflect the target language or language variety on a smaller scale.
-
----
-
-### 1.2 Historical Milestones: From Cruden's Bible to `#LancsBox X`
-
-*(Explore the interactive visual timeline at [lancsbox.lancs.ac.uk/history](https://lancsbox.lancs.ac.uk/history/))*
-
-* **1737 — Alexander Cruden's *Complete Concordance to the Holy Scriptures*:**
-  * In the pre-computational era, Scottish scholar Alexander Cruden manually indexed every word of the Bible—working **18 hours a day (7:00 AM to 1:00 AM) for a full year**. Modern corpus tools perform the same task on $100\text{ million}$ words in seconds.
-* **1900s — Karl Pearson & Mechanical Calculating Machines:**
-  * Statistician Karl Pearson used a mechanical *Brunsviga* calculator to lay the groundwork for correlation and statistical modeling still used in corpus linguistics today.
-* **1964 — The Brown Corpus (American English):**
-  * Compiled at Brown University (Providence, Rhode Island) by Nelson Francis and Henry Kučera ($1\text{ million}$ words across $500$ texts of $2,000$ words each), stored on **80-column mainframe punch cards**.
-* **1970–1978 — The LOB Corpus & Computing at Lancaster:**
-  * Six years after Lancaster University was founded (1964; Bailrigg House remains its oldest campus building), **Geoffrey Leech** initiated a British English counterpart to the Brown Corpus in 1970—the same year *computer* (singular/plural) appeared **$6,323$ times** in *The Times*, more than twice as often as UK Prime Minister Edward Heath ($>3,000$ mentions across $\approx 300$ articles) and over seven times more than Apollo 13 ($833$ mentions across $264$ articles).
-  * Facing severe funding shortages and copyright negotiations across $\approx 500$ publishers, the project was rescued by **Stig Johansson** (Oslo) and **Knut Hofland** (Bergen), resulting in the $1\text{-million-word}$ **Lancaster-Oslo/Bergen (LOB) Corpus** in 1978.
-* **1979 — Microfiche Concordances:**
-  * LOB concordances were distributed and read on **microfiche readers**.
-* **1994 — The Original British National Corpus (BNC1994):**
-  * A $100\text{-million-word}$ corpus of late-20th-century British English ($90\%$ written, $10\%$ spoken), analyzed on desktop computers running the **SARA** software.
-* **2014–2023+ — The BNC2014, Global Reference Corpora & `#LancsBox X`:**
-  * Lancaster University compiled the **$100\text{-million-word}$ BNC2014** ($102\text{M}$ tokens in v2.0 across $88,171$ files), analyzed and visualized on standard laptops using **`#LancsBox X`** alongside landmark resources such as **London-Lund**, **COBUILD**, **ANC**, **COCA**, **ICE**, the **Wellington Corpus**, **Hansard** ($2\text{B}$ words, 1802–present), and **The Times Corpus** (1785–present; the year 1970 alone approaches $500\text{M}$ words).
+> **Warm-Up Reflection (Before You Begin):** Think of a specific question you want to investigate about real-world language (e.g., how a term is framed in news media, how a grammatical construction varies across registers, or how learners use collocations). Keep structured notes as you go—you will revisit this question in the Week 1 Design Exercise at the end of this module.
 
 ---
 
-## 🔬 2. Core Analytical Lenses: Concordance, Frequency, and Meaning
+## 1. What Is Corpus Linguistics?
 
-*Based on Lectures 1.5, 1.6, & 1.7 by Prof. Vaclav Brezina*
+### Formal Definition
 
-> *"If asked what is one benefit that corpora can provide and that cannot be provided by other means, I would reply 'information about frequency.'"* — **Geoffrey Leech**
+> *"Corpus linguistics is an approach to the study of language that uses computers to analyse large amounts of language data, both written and spoken, which we call corpora (sg. corpus)."* — Brezina & McEnery (2020, p. 11)
 
-> **Take-Home Message 1:** *Concordance and frequency are the two primary lenses of corpus linguistics—revealing a word's **meaning** and its **importance**.*
+More formally, McEnery, Xiao, and Tono define a **corpus** as a collection of **electronic**, **naturally occurring** texts (written or spoken) that are **selected** to be **representative** of a particular language or language variety.
 
-### 2.1 Concordances (KWIC), Semantic Prosody & Annotation
-
-* **Concordance / KWIC (KeyWord In Context):** Displays every occurrence of a search term (**node**) aligned down a central column, flanked by its immediate **Left (L)** and **Right (R)** context.
-* **Semantic Prosody (Louw, 1993; Sinclair):** The consistent evaluative aura (negative, neutral, or positive) a word or phrase acquires from the words that routinely surround it in context.
-  * *Case Example (`sit through` in BNC2014):* Searching for the lemma `sit` (as a verb) followed by `through` within a single sentence (`[hw="sit" pos="V.*"] through within <s/>`) yields $148$ hits ($1.45\text{ pmw}$) across $128$ texts.
-  * Inspecting the left and right context reveals a strong **negative semantic prosody**: people are *"forced to"*, *"have to"*, *"had to"* ($\approx 10\%$ of all hits), *"rather than"*, or *"bravely"* sit through *"10 hours of it"*, *"it again"*, *"a painful lecture"*, *"those meetings about nothing"*, *"a bad play"*, or *"this ... filth"*.
-* **Qualitative Concordance Annotation in `#LancsBox X`:**
-  1. Filter or draw a **random sample** of concordance lines (e.g., $10$ lines or a full subset).
-  2. Define a custom qualitative coding scheme (e.g., `Evaluation`: 🔴 `Negative`, 🟡 `Neutral`, 🟢 `Positive`), removing unused default levels.
-  3. Open the annotation view, inspect expanded context, and click single or multiple concordance lines to assign categories; `#LancsBox X` tabulates category frequencies automatically.
-
----
-
-### 2.2 Absolute Frequency, Relative Frequency, Dispersion & Zipf's Law
-
-> **Take-Home Message 2:** *Always report frequency using **both** absolute and relative values—and remember that **words are rare** (Zipf's Law).*
-
-| Metric | Definition | Analytical Value |
+| Pillar | What It Means | Why It Matters in NLP & Linguistics |
 | :--- | :--- | :--- |
-| **Absolute (Raw) Frequency** | The exact count of hits/occurrences of a word or phrase in a corpus (e.g., $148$ hits for `sit through`). | Shows exact sample size of observed instances. |
-| **Relative (Normalized) Frequency** | Frequency scaled to a standard basis (typically **per $1,000,000$ running words**), shown in parentheses in `#LancsBox X`. | Estimates occurrence probability and allows fair comparison across corpora or genres of different sizes. |
-| **Dispersion / Distribution** | How an expression is spread across different texts, genres, and registers (e.g., $128$ texts out of $88,171$). | Distinguishes widespread usage from spikes concentrated in just a few texts. |
+| **Electronic** | Stored in machine-readable format (often with XML metadata and linguistic annotation). | Enables fast, reproducible querying, tagging, and statistical analysis at scale. |
+| **Naturally Occurring** | Real-world speech and writing—not contrived sentences or lab-elicited experimental data. | Captures authentic language variation, idioms, and discourse patterns as actually used. |
+| **Selective** | Deliberately sampled from a massive population of language production. | Because we cannot record all human language, principled sampling frames are essential. |
+| **Representative** | Mirrors the characteristics and genre balance of the target language or variety. | Allows valid generalizations from the corpus (sample) to the broader language (population). |
 
-#### Relative Frequency Equation
+### Historical Milestones
 
-$$\text{Relative Frequency} = \left( \frac{\text{Absolute Frequency}}{\text{Number of Tokens in Corpus}} \right) \times \text{Basis for Normalisation (e.g., } 1,000,000\text{)}$$
+Corpus linguistics has always evolved alongside computing technology. Explore the interactive timeline at the [Visual History of Corpus Linguistics Tools](https://lancsbox.lancs.ac.uk/history/).
 
-* *Example:* For `sit through` in the $102\text{-million-word}$ BNC2014:
-  $$\text{rf}_{\text{per } 1\text{M}} = \left( \frac{148}{102,000,000} \right) \times 1,000,000 = 1.45\text{ per million words}$$
-
-#### Zipf's Law (George Kingsley Zipf)
-Detailed in *Statistics in Corpus Linguistics: A Practical Guide* (2018), **Zipf's Law** states that in any natural language corpus (regardless of size), word frequencies follow a steep hyperbolic power-law curve inversely proportional to rank:
-* The **2nd** most frequent word occurs roughly **$\frac{1}{2}$** as often as the 1st.
-* The **3rd** most frequent word occurs roughly **$\frac{1}{3}$** as often as the 1st (and the $n^{\text{th}}$ word roughly $\frac{1}{n}$ as often).
-* *BNC2014 Illustration ($100\text{M}+$ words):*
-  * Rank 1: `the` $\approx 6,041,234$ hits
-  * Rank 2: `of` $\approx 3,042,376$ hits ($\approx \frac{1}{2}$ of `the`)
-  * Rank 3: `and` $\approx 2,616,708$ hits
-  * Lower down: `was` ($881,473$), high-frequency content words (`people` at $121,591$, `time`, `year`), followed by an enormous "long tail" of mid- and low-frequency words.
-* **Implication:** Because grammatical function words monopolize the top of every frequency list and individual content words are rare, linguists require **large corpora** (millions or billions of words) to observe reliable patterns.
-
----
-
-### 2.3 Search Precision: Simple, Wildcard, Smart, and CQL Queries
-
-> **Take-Home Message 3:** *`#LancsBox X` supports four tiers of search precision (case-insensitive by default)—from simple words to full Corpus Query Language (CQL).*
-
-| Search Tier | Syntax Examples | What It Retrieves |
+| Era / Year | Milestone | Significance |
 | :--- | :--- | :--- |
-| **1. Simple & Phrase** | `love` / `new zealand` / `I love going` | Case-insensitive exact word forms or multi-word expressions. |
-| **2. Wildcards** | `research*` / `new*` / `*ment` | `*` matches zero or more characters (`research, researches, researcher, researching`; `new, newspaper`; nouns ending in `-ment`). |
-| **3. Smart Searches (ALL CAPS)** | `PASSIVE` / `TIME` / `FOOD` / `ADJECTIVE NOUN VERB` / `ADJECTIVE research` | Pre-built syntactic and USAS semantic queries (`PASSIVE` matches *be* + $0\text{–}3$ adverbs + past participle; `TIME` / `FOOD` match semantic fields). |
-| **4. Corpus Query Language (CQL)** | `[word="new" & pos="J.*"]`<br>`[sem="E2.*"]`<br>`[hw="sit" pos="V.*"] through within <s/>` | Token-level attribute queries enclosed in square brackets `[ ]` using regular expressions (`hw` = headword/lemma, `pos` = CLAWS7 POS tag, `sem` = USAS semantic tag, `within <s/>` = sentence boundary constraint). |
+| **Pre-computational (1737)** | **Alexander Cruden's *Concordance to the Holy Scriptures*** | Manually indexed every word in the Bible—working ~18 hours/day (7 am–1 am) for 1 year. Today, software does this in seconds. |
+| **1900s** | **Mechanical Calculating Machines** | Karl Pearson used a Brunsviga calculator to lay the groundwork for modern statistical analyses used across corpus linguistics. |
+| **1964** | **Brown Corpus** (Brown University, Providence, RI) | First major electronic corpus of American English (1 million words across 15 genres), processed on mainframe punch cards. |
+| **1970–1978** | **LOB Corpus** (Lancaster–Oslo/Bergen) | Initiated by Geoffrey Leech at Lancaster (1970) and completed with Stig Johansson in Norway (1978); 1M words of written British English. |
+| **1979** | **Microfiche Concordances** | LOB corpus concordances distributed and inspected on microfiche readers. |
+| **1994** | **BNC1994 & Desktop Tools** | 100M-word British National Corpus analyzed on desktop computers (e.g., *Sara*, *Longman Mini Concordancer*). |
+| **2000s–Present** | **Multi-Billion-Word & Specialized Corpora** | Includes **BNC2014** (102M words), **COCA** (American English), **ICE** (International Varieties), **Hansard Corpus** (2B words of UK Parliament speeches since 1802), and **The Times Corpus** (all issues since 1785; ~500M words in 1970 alone). |
+| **2015–2023+** | **`#LancsBox` → `#LancsBox X`** | Developed at CASS, Lancaster University; redesigned in 2023 with full XML metadata support to analyze millions/billions of words on standard laptops. |
 
 ---
 
-## 🤖 3. Corpora and Artificial Intelligence (LLMs)
+## 2. Core Lens 1: Concordances (KWIC) & Semantic Prosody
 
-*Based on Lecture 1.8, Kilgarriff (2007), & Brezina, V. (2025), "Corpus linguistics and AI: #LancsBox X in the context of emerging technologies", International Journal of Language Studies, 19(2), 75–90.*
+Concordances and frequency are the two primary lenses through which corpus linguists observe language data: **concordance reveals a word's meaning in context, while frequency reveals its importance.**
 
-> **Final Message:** *Corpus linguistics remains essential. AI and Large Language Models (LLMs) are valuable tools that **complement, not replace**, corpus analysis—because **transparency, replicability, and critical evaluation** remain crucial.*
+### KWIC (KeyWord In Context)
 
-### 3.1 Theoretical Frameworks: Turing's Imitation Game vs. Searle's Chinese Room
+A **concordance** displays every occurrence of a search term (the **node**) centered in a table, flanked by its immediate **left** and **right** co-text.
 
-Echoing Adam Kilgarriff's (2007) warning that *"Googleology is bad science"*, Brezina (2025) cautions against delegating analytical agency to a single black-box tool (*"ChatGPT-ology is bad science"*) by contrasting two foundational thought experiments:
-1. **Alan Turing's Imitation Game (1950):** Argues for *functional equivalence*—if a human interrogator cannot distinguish a machine's text responses from a human's, the machine passes the test of intelligent interaction.
-2. **John Searle's Chinese Room Argument (1980):** A person who knows no Chinese sits inside a closed room matching incoming Chinese symbols to outgoing Chinese symbols using an English rulebook. To outsiders, the room appears to "understand" Chinese, yet inside there is **pure syntactic symbol manipulation (`0`s and `1`s) without semantic understanding**.
-3. **The Extreme Chinese Room (Computer-to-Computer Loop):** When human readers and writers are engineered out entirely—with AI models generating synthetic text (projected to account for $60\%\text{–}90\%$ of web text) and future LLMs training recursively on AI-generated outputs (risking **model collapse**, Shumailov et al., 2024)—**form is severed from social meaning**. True meaning is grounded in human social interaction (*Wittgenstein's language games*).
+**Example:** Searching for the phrasal verb `sit through` (including *sit, sits, sat, sitting*) within a single sentence in **BNC2014 (102M words)**:
 
----
-
-### 3.2 Three Approaches to Language Modelling
-
-```
-┌────────────────────────────────────────────────────────────────────────────┐
-│ 1. Linguistically Simple Form-Matching (e.g., Basic Sentiment Dictionaries)│
-│    • Counts positive/negative words out of context.                        │
-│    • Fails on negation, sarcasm, and reported speech.                      │
-├────────────────────────────────────────────────────────────────────────────┤
-│ 2. Complex Machine Learning / LLMs (e.g., ChatGPT)                         │
-│    • Indeterministic "black-box" models: outputs depend heavily on prompt  │
-│      phrasing, cannot be transparently traced to exact sources, and are    │
-│      not strictly replicable.                                              │
-├────────────────────────────────────────────────────────────────────────────┤
-│ 3. Corpus Linguistics (#LancsBox X — Computer-Aided Human Analysis)        │
-│    • Transparent, replicable empirical evidence interpreted within its     │
-│      full functional, social, and discourse context by a human analyst.    │
-└────────────────────────────────────────────────────────────────────────────┘
+```text
+Freq.: 148 (1.45 per million) | Texts: 128 / 88,171
 ```
 
-#### The `"good"` Context Illustration
-Imagine a document containing four occurrences of the adjective `good`:
-1. *"'This is **good**,' said the Mad Hatter."*
-2. *"I cannot say that this would be **good**."*
-3. *"Many claim that this is **good**; I don't agree with them."*
-4. *"**Good**? That's a laugh!"*
+| Left Context | Node | Right Context |
+| :--- | :---: | :--- |
+| of my mother having to | **sit through** | this ... this ... filth ...' Ellie glanced |
+| theatre and resent having to | **sit through** | the plays. You always seem |
+| together rather than having to | **sit through** | I don't know yeah |
+| there—and he was having to | **sit through** | a lecture on sneaking out |
+| had even been known to | **sit through** | a four-course dinner in the |
+| I wouldn't like to | **sit through** | it again but I cherish |
+| you'd asked me to | **sit through** | a Test Match. 'I think |
 
-* **Simple Sentiment Analysis:** Sees $4\times \text{good}$ $\rightarrow$ falsely classifies the text as **Positive**.
-* **ChatGPT (Non-Deterministic):** Initially classifies *"‘This is good,’ said the Mad Hatter"* as positive, then completely reverses its answer to negative/ironic when nudged by the user.
-* **Corpus Concordancing:** Inspecting all four lines in context immediately reveals that $4\times \text{good} =$ **strongly Negative**.
+### Semantic Prosody
+
+By sorting and scanning left and right contexts, subtle evaluative patterns emerge—a phenomenon called **semantic prosody** (the typical positive, negative, or neutral associations a word carries in authentic usage).
+
+For `sit through` in BNC2014:
+- **Typical Left Context:** *bravely*, *rather than*, *forced to*, *had to* (~10% of all instances are preceded by *have/had to*).
+- **Typical Right Context:** *10 hours of*, *it again*, *the painful lecture*, *those meetings about nothing*.
+- **Insight:** `sit through` carries a strong **negative semantic prosody**—we endure boring, lengthy, or unpleasant events that we would rather avoid.
+
+### Computer-Aided Human Annotation
+
+In `#LancsBox X`, the **Easy Annotations** feature lets analysts define custom coding schemes (e.g., `Evaluation`: **Negative [Red]**, **Neutral [Amber]**, **Positive [Green]**), draw a random sample of concordance lines (e.g., $n = 10$ or $n = 100$), inspect expanded context, label each line, and let the software automatically tally category frequencies.
 
 ---
 
-### 3.3 Empirical Tests: Why ChatGPT Cannot Replace Corpus Tools
+## 3. Core Lens 2: Frequency, Dispersion & Zipf's Law
 
-| Benchmark Test | ChatGPT Output | Empirical Corpus Reality (`#LancsBox X` / BNC2014 / Web) |
+> *"If asked what is the one benefit that corpora can provide and that cannot be provided by other means, I would reply 'information about frequency'."* — Geoffrey Leech (2011, p. 7)
+
+### Absolute vs. Relative Frequency
+
+To compare word usage fairly across corpora or subcorpora of different sizes, always report **both** absolute and relative frequency (alongside text dispersion):
+
+1. **Absolute (Raw) Frequency:** Total number of occurrences (hits) of a linguistic item in a corpus.
+2. **Relative (Normalized) Frequency:** Frequency scaled to a standard basis (typically **per 1,000,000 words** for large corpora, or **per 10,000 / 1,000 words** for smaller texts).
+
+$$\text{Relative Frequency} = \frac{\text{Absolute Frequency}}{\text{Number of Tokens in Corpus}} \times \text{Basis for Normalization}$$
+
+**Worked Example (`sit through` in BNC2014):**
+
+$$\text{Relative Frequency} = \frac{148}{102,000,000} \times 1,000,000 \approx 1.45 \text{ per million words}$$
+
+3. **Dispersion:** How evenly an expression is distributed across texts, genres, or speakers (e.g., `128 / 88,171` texts). A high raw frequency concentrated in a single text signals topic skew rather than general usage.
+
+### Zipf's Law & Data Sparsity
+
+**Zipf's Law** states that in any natural language corpus (regardless of size), word frequency drops inversely with rank:
+- The **2nd** most frequent word occurs roughly **1/2** as often as the 1st.
+- The **3rd** most frequent word occurs roughly **1/3** as often as the 1st, and so on.
+
+In a ~100M-word English corpus (BNC):
+
+| Rank / Type | Word | Approximate Absolute Frequency |
+| :--- | :--- | ---: |
+| 1 (Function word) | `the` | 6,041,234 |
+| 2 (Function word) | `of` | 3,042,376 |
+| 3 (Function word) | `and` | 2,616,708 |
+| Top Grammatical | `was` | 881,473 |
+| Content word (long tail) | `people` | 121,591 |
+
+**Key Takeaway for NLP — "Words Are Rare":** Grammatical (function) words dominate the top of every wordlist, while content words and multi-word expressions fall rapidly into a massive long tail. This causes **data sparsity**, illustrated in Brezina (2018, Table 1.3):
+
+| Expression | BE06 (1M words) | BNC (100M words) | EnTenTen13 (20B words) |
+| :--- | ---: | ---: | ---: |
+| `co-pilot` (noun, incl. plural) | 0 | 69 | 7,887 |
+| `rater` (noun, incl. plural) | 0 | 11 | 7,832 |
+| `beautiful memories` | 0 | 1 | 2,552 |
+| `somewhat humorously` | 0 | 0 | 90 |
+| `uninhabitably` | 0 | 0 | 4 |
+
+> **Golden Rule:** *Unless a corpus represents the entire population (e.g., the complete works of Shakespeare), **the absence of evidence is not the evidence of absence.***
+
+---
+
+## 4. Corpus Linguistics in the Age of AI & LLMs
+
+In *Corpus linguistics and AI: #LancsBox X in the context of emerging technologies* (Brezina, 2025), Prof. Brezina situates corpus linguistics alongside generative AI and LLMs.
+
+### Theoretical Debate: Form vs. Meaning
+
+- **Turing's Imitation Game (1950):** Frames intelligence functionally—if an interrogator cannot distinguish machine output from human output, there is no practical difference.
+- **Searle's Chinese Room (1980):** A person following formal symbol-matching rules in a room can produce fluent Chinese responses without understanding Chinese. LLMs operate on a vastly larger, more flexible scale, yet still manipulate formal representations (0s and 1s) rather than grounding meaning in lived social interaction.
+- **Brezina's Extreme Case:** If humans are removed from both ends of the loop (computer talking to computer), communication may remain functional, but **social meaning disappears**—and training LLMs recursively on AI-generated text risks **model collapse** (Shumailov et al., 2024).
+
+### Three Approaches to Language Modelling
+
+| Approach | Mechanism | Strengths & Limitations | Example: 4× `"good"` in a Text |
+| :--- | :--- | :--- | :--- |
+| **1. Simple Form Matching** | Dictionary lookup (e.g., lexicon-based sentiment analysis) | Fast and transparent, but blind to negation, irony, and discourse context. | Counts 4× `"good"` → wrongly scores text as **Positive**. |
+| **2. Black-Box ML / LLMs** | Neural / generative models (e.g., ChatGPT) | Flexible synthesis of large data, but **indeterministic**, opaque, and non-replicable. | Prompt-sensitive: first scores *"'This is good,' said the Mad Hatter"* as **Positive**, then flips to **Negative** when prompted to consider irony. |
+| **3. Corpus Linguistics** | Computer-aided human analysis of words in context | **Transparent evidence** interpreted in **functional context**; fully replicable. | Inspecting all 4 concordance lines (*"...said the Mad Hatter"*, *"I cannot say that this would be good"*, *"Many claim that this is good; I don't agree"*, *"Good? That's a laugh!"*) → accurately concludes **Negative**. |
+
+### Why "ChatGPT-logy Is Bad Science"
+
+Paraphrasing Adam Kilgarriff's classic 2007 warning (*"Googleology is bad science"*), delegating linguistic analysis uncritically to a single opaque tool undermines scientific rigor. Two empirical demonstrations from Week 1:
+
+1. **Hallucinated Corpus Frequencies:**
+   - When asked how frequent `people` and `time` are in BNC2014, ChatGPT confidently claimed `people` ≈ **2,500/M** and `time` ≈ **2,400/M** (even getting the relative order backwards).
+   - **Actual BNC2014 data in `#LancsBox X`:** `time` = **164,614** (**1,609.05/M**) and `people` = **125,080** (**1,222.62/M**).
+2. **Fabricated Collocational Validity:**
+   - When asked *"what does `education and courage` mean?"*, ChatGPT obligingly defined both concepts and invented a motto (*"We need education to understand the world, and courage to change it"*).
+   - **Actual corpus check:** `education and courage` has **0 occurrences** in BNC2014 (102M words) and only ~26 mostly punctuation-split or idiosyncratic hits on Google—it is a **non-collocational distractor** from Brezina & Gablasova's *A Frequency Dictionary of Multi-Word Expressions in British English*.
+
+> **Core Principle (Data vs. Interpretation):** Like stars in the night sky (raw data points) versus constellations (cultural/human interpretations), scientific inquiry must keep **raw empirical data** distinct from **human interpretation**. AI and LLMs **complement**, but do not replace, transparent and replicable corpus analysis.
+
+---
+
+## 5. Hands-On with `#LancsBox X`: Setup, KWIC & CQL
+
+[`#LancsBox X`](https://lancsbox.lancs.ac.uk/) is a free, cross-platform corpus analysis and visualization tool developed at Lancaster University.
+
+### Installation & Troubleshooting
+
+1. Download the free installer for **Windows 10/11**, **macOS**, or **Linux** from [lancsbox.lancs.ac.uk](https://lancsbox.lancs.ac.uk/) *(Note: Chrome OS is not supported)*.
+2. Install in the default **Users** directory so the application has read/write permissions.
+3. If your OS shows a security warning on first launch, grant permission to run (`#LancsBox X` is safe academic software).
+4. For technical issues, consult the [`#LancsBox` Helpdesk](https://lancsbox.lancs.ac.uk/helpdesk/en/).
+
+### Workspace & Adding Corpora
+
+- **Core Tools:** `KWIC` (concordances), `Text` (full-text discourse view with circle-size visualization), `GraphColl` (collocation tables & interactive networks), and `Words` (wordlists, n-grams, keywords, and Zipfian plots).
+- **Simultaneous Search:** Hold `Ctrl` (or `Cmd`) and click multiple open tool windows to query them all at once.
+- **Loading Data:**
+  - **Corpus Hub:** Download pre-annotated corpora directly, including **BNC2014 (2.0 CLAWS7)** (102M words) and the **Hansard Corpus** (2B words).
+  - **Custom Data:** Import your own text files in any language with automatic POS, lemma/headword, syntax, and semantic annotation.
+  - **Web Scraping:** Build a custom web corpus directly from seed URLs by specifying page count and crawl depth.
+
+### Four Levels of Search in `#LancsBox X`
+
+| Search Type | Syntax / Example | What It Matches |
 | :--- | :--- | :--- |
-| **1. Relative Frequency Comparison:**<br>*"How frequent is `people` per million words, and is it more frequent than `time`?"* | Confidently cites BNC1994, BNC2014, and COCA, claiming `people` ($\approx 2,500\text{ pmw}$) is slightly more frequent than `time` ($\approx 2,400\text{ pmw}$) in BNC2014. | **Hallucinated / Far Off:** In BNC2014 ($102\text{M}$ words), `time` occurs **$164,614$ times ($1,609.05\text{ pmw}$)** and `people` occurs **$125,080$ times ($1,222.62\text{ pmw}$)**—`time` is substantially more frequent! |
-| **2. Collocational Reality Check:**<br>*"What does `education and courage` mean / is it a real collocation?"* | Defines both words, invents philosophical interpretations, and generates a motto-like quote as if it were an established English phrase. | **Non-Collocational Foil:** Appears **$0$ times ($0\text{ pmw}$)** across all $88,171$ texts of the BNC2014 and only $\approx 26$ accidental/punctuated hits on the entire Google web index. *(From Brezina & Gablasova, 2024, Frequency Dictionary of Multi-Word Expressions)* |
+| **Simple Search** | `love`, `new zealand` | Case-insensitive exact words or multi-word phrases. |
+| **Wildcards** | `new*`, `*ment`, `research and *` | `*` matches zero or more characters (e.g., `new*` → *new*, *newspaper*). |
+| **Smart Searches** | `PASSIVE`, `TIME`, `FOOD`, `ADJECTIVE NOUN VERB` | Typed in **ALL CAPS**; matches predefined grammatical constructions or USAS semantic fields. |
+| **CQL (Corpus Query Language)** | `[hw="sit" pos="V.*"] through within <s/>` | Token-level attribute queries using square brackets `[ ]` and regex inside `" "`. |
+
+### CQL Quick-Reference Cheat Sheet
+
+Each pair of square brackets `[ ]` specifies one token and its attributes (`word`, `hw` = headword/lemma, `pos` = CLAWS7 part-of-speech tag, `sem` = USAS semantic tag).
+
+```cql
+/* Headword starting with "new" */
+[hw="new.*"]
+
+/* "walk" specifically as a noun */
+[word="walk" pos="N.*"]
+
+/* Case-sensitive search for "Cat" (double equals ==) */
+[word=="Cat"]
+
+/* All verb forms of "sit" followed by "through" within the same sentence */
+[hw="sit" pos="V.*"] through within <s/>
+
+/* Underlying CQL for the smart search PASSIVE (be + 0–3 adverbs + past participle) */
+[pos="VB.*"] [pos="R.*"]{0,3} [pos="V.N"]
+
+/* Extended passive query for spoken data (allowing hesitation markers "er" / "erm") */
+[pos="VB.*"] [word="er|erm"]{0,3} [pos="R.*"]{0,3} [pos="V.N"]
+
+/* Punctuation search using forward slashes (escape regex metacharacters with \) */
+/punc="\?|\.|,|;"/
+```
+
+### KWIC Workflow Walkthrough (`study` in BNC2014)
+
+When searching `study` in **BNC2014 (2.0 CLAWS7)**:
+- **Overview Stats:** `32,530` hits (`317.97` per million) across `6,177 / 88,171` texts (hover over stats to copy-paste directly into reports).
+- **Sorting:** Click `Left` (*a study*, *case study*) or `Right` (*study by*, *study conducted*) to surface immediate patterns.
+- **Context Filtering:** Filter the `Right` column for `participants` in positions `R1–R5` → `382` hits (`3.73/M`) in `240` texts.
+- **Annotation Display:** Open `Detail` in the menu to toggle inline `POS` (e.g., `NN1` singular noun) and `Semantic` tags (e.g., `P1` Education).
+- **Metadata Filtering:** Add `Genre` and `Date` columns:
+  - *Informal speech:* `487` hits (`44.15/M`) — far below corpus average.
+  - *Academic prose:* `1,298.97/M` — over 4× the corpus average.
+  - *Date filter (1 Jan 2017 – 2020):* `2,398` hits.
+- **Summary Table:** Click the Summary Table icon (top right) to automatically quantify L1–L3 / R1–R3 n-grams (e.g., *in the present*, *aim of this*, *was to investigate*) and inspect a full genre breakdown sorted by relative frequency.
 
 ---
 
-## 💻 4. Practical Lab: Getting Started & Using the `KWIC` Tool in `#LancsBox X`
+## 6. Practical Lab: Worksheet 1 (KWIC & CQL)
 
-*Based on Tutorials 1.11 & 1.12 by Prof. Vaclav Brezina*
+Open **`#LancsBox X`**, load **BNC2014 (`2.0 CLAWS7`)** in the **KWIC** tool, and complete the four tasks below.
 
-### 4.1 Installation, Workspace Setup & Adding Corpora
+### Task 1: Searching Corpora
+Run each query and record its **relative frequency (per 1M)** and **text dispersion**:
 
-1. **Download:** Visit **[lancsbox.lancs.ac.uk](https://lancsbox.lancs.ac.uk)** (auto-selects free installers for Windows, macOS, and Linux, alongside manuals, tutorial videos, exercises, and the helpdesk).
-2. **Multi-Window Workspace:**
-   * Launches with the **KWIC** tool and a pre-installed example corpus.
-   * Combine windows for **KWIC**, **Text**, **GraphColl**, and **Words** simultaneously; hold `Ctrl` (or `Cmd`) + Click multiple tool tabs to highlight and search across all active tools at once.
-3. **Three Ways to Add Corpora:**
-   * **Corpus Hub:** One-click download of major tagged corpora (e.g., *BNC2014 v.2 CLAWS7*, *Hansard Corpus*).
-   * **Load Your Own Data:** Select local `.txt`/`.xml` files, name the corpus, pick the language, and enable grammatical (POS), headword, syntactic, and semantic annotation.
-   * **Built-in Web Scraper:** Enter corpus name, language, seed URLs, maximum websites to scrape, and external link crawl depth, then click **Create corpus**.
+| Search Term | Search Type | Occurrences (per 1M) | Texts |
+| :--- | :--- | :---: | :---: |
+| `research` | Simple word | | |
+| `research*` | Wildcard (prefix) | | |
+| `research and *` | Phrase + wildcard | | |
+| `*ment` | Wildcard (suffix) | | |
+| `ADJECTIVE research` | Smart search + word | | |
+| `FOOD` | Semantic smart search | | |
+| `SWEARWORDS` | Semantic smart search | | |
+| `[hw="walk"]` | CQL (headword) | | |
+| `[hw="walk" pos="V.*"]` | CQL (headword + POS) | | |
+
+### Task 2: Testing Intuitions About Language Patterns
+1. **Before searching:** List the particles (e.g., *up*, *out*) you think typically follow the verb *carry*, guess which is most frequent, and list nouns we typically *carry out*.
+2. **Verify in BNC2014:**
+   - Run `[hw="carry" pos="V.*"] PARTICLE` and sort by **Node** to list all particles.
+   - Check absolute frequency and text count for `[hw="carry" pos="V.*"]` + each particle (*about, along, around, in, off, on, out, over, round, through*).
+   - Run `[hw="carry" pos="V.*"] out NOUN` and sort by **Node** to see what nouns actually follow *carry out*.
+
+### Task 3: Filtering Concordances
+Search for each node word, apply the specified positional filter(s), and note the hits (per 1M) and texts:
+
+| Search Term | Filter(s) | Occurrences (per 1M) | Texts |
+| :--- | :--- | :---: | :---: |
+| `new` | `york` `[anywhere RIGHT]` | | |
+| `old` | `f*` `[in R1 position]` | | |
+| `time` | `this` `[in L1]` AND `was` `[in R2]` | | |
+
+### Task 4: Writing Advanced CQL Queries
+Write CQL queries for BNC2014 to find:
+1. All instances of `"English"` as a noun (POS starting with `N`).
+2. All instances of `"English"` as an adjective (POS starting with `J`).
+3. All nouns starting with the letter `z`.
+4. All instances of `"English"` as an adjective followed by any plural common noun (`NN2` in CLAWS7).
+5. All instances of `"English"` as a noun occurring immediately after a full stop.
+
+&lt;details&gt;
+&lt;summary&gt;&lt;strong&gt;Click to View Worksheet 1 Answer Key (BNC2014 v2.0 CLAWS7)&lt;/strong&gt;&lt;/summary&gt;
+
+#### Task 1 Answers
+| Search Term | Occurrences (per 1M) | Texts |
+| :--- | ---: | ---: |
+| `research` | 308.39 | 7,809 |
+| `research*` | 375.81 | 8,702 |
+| `research and *` | 23.34 | 1,480 |
+| `*ment` | 3,584.55 | 49,023 |
+| `ADJECTIVE research` | 89.02 | 3,375 |
+| `FOOD` | 5,023.35 | 38,518 |
+| `SWEARWORDS` | 813.88 | 8,565 |
+| `[hw="walk"]` | 303.44 | 8,278 |
+| `[hw="walk" pos="V.*"]` | 254.42 | 7,213 |
+
+#### Task 2 Answers
+- **Particles with *carry*:** *about, along, around, back, down, in, off, on, out, over, round, through, up*.
+- **Most frequent combination:** **`carry out`** (6,690 hits / 3,786 texts), followed by **`carry on`** (3,461 / 2,300), `over` (200 / 184), `in` (197 / 174), `around` (133 / 127), `off` (104 / 101), `through` (93 / 91), `along` (40 / 38), `about` (28 / 27), `round` (21 / 21).
+- **Common nouns after *carry out*:** *work, tests, surgery, routine, research, projects, interviews, attacks, maintenance, investigations, analysis, improvements*, etc.
+
+#### Task 3 Answers
+| Search Term | Filter(s) | Occurrences (per 1M) | Texts |
+| :--- | :--- | ---: | ---: |
+| `new` | `york` `[anywhere RIGHT]` | 7,021 (68.63) | 3,655 / 88,171 |
+| `old` | `f*` `[in R1]` | 3,001 (29.33) | 2,048 / 88,171 |
+| `time` | `this` `[L1]` + `was` `[R2]` | 458 (4.48) | 394 / 88,171 |
+
+#### Task 4 Answers
+1. `[word="English" pos="N.*"]`
+2. `[word="English" pos="J.*"]`
+3. `[word="z.*" pos="N.*"]`
+4. `[word="English" pos="J.*"] [pos="NN2"]`
+5. `/punc="\."/ [word="English" pos="N.*"]`
+
+&lt;/details&gt;
 
 ---
 
-### 4.2 Mastering the `KWIC` Tool & Summary Tables
+## 7. Statistical Foundations & Corpus Design
 
-*(Worked example searching `study` in BNC2014 v2.0)*
+*Synthesized from Brezina (2018), Chapter 1: "Introduction: Statistics Meets Corpus Linguistics" and [Lancaster Stats Tools Online](https://corpus-stats.lancs.ac.uk/).*
 
-* **Basic Summary Metrics & Hover Preview:**
-  * **Absolute Frequency:** **$32,530$ hits**; **Relative Frequency:** **$317.97\text{ pmw}$**; **Text Distribution:** **$6,177 / 88,171$ texts** (displayed in random order by default).
-  * Hover over any concordance line for a copy-pasteable expanded paragraph context (`Ctrl+C` / `Cmd+C`), or open the **Text** tool for full-text inspection.
-* **Sorting & Context Filtering:**
-  * Click **Left** (surfacing *a study, another study, case study*) or **Right** (*study and, study at, study by, study conducted*) to sort alphabetically by immediate context.
-  * **Column Filters:** Hover over the **Right** header $\rightarrow$ click **Filter** $\rightarrow$ set span `R1` to `R5` (1 to 5 words right) $\rightarrow$ type `participants` $\rightarrow$ click **Apply**. Isolates **$382$ hits ($3.73\text{ pmw}$)** across **$240$ texts**.
-* **Displaying Linguistic Annotation (`Detail` Menu):**
-  * Open **Detail** in the top menu and toggle on `pos` (`study_NN1`, singular noun) and `sem` (`P1` = Education).
-* **Metadata Columns & Filtering (`Genre` and `Date`):**
-  * Add `genre` and `date` columns from corpus metadata to sort or filter:
-    * **Filter by Genre:** *Informal speech* yields **$487$ hits ($44.15\text{ pmw}$)** (well below the $317.97\text{ pmw}$ average), whereas *Academic prose* reaches **$1,298.97\text{ pmw}$** (over $4\times$ the corpus average).
-    * **Filter by Date:** Use the date picker (e.g., `2017-01-01` to `2020`) to isolate recent usage (**$2,398$ hits**).
-* **Summary Table (Top-Right Icon):**
-  * Automatically quantifies recurring **left/right $n$-gram chunks** and metadata (copyable via `Ctrl+C` / `Cmd+C`):
-    * *Left Context Chunks:* `the`, `this` (1-word); `in this`, `in the`, `of the`, `the present`, `the current` (2-word); `in the present`, `in the current`, `used in this`, `aim of this`, `according to a`, `results of this` (3-word).
-    * *Right Context Chunks:* `of`, `the`, `was`, `in` (1-word); `of the`, `was found`, `that in`, `published in`, `showed that` (2-word); `published in the`, `was approved by`, `has shown that`, `is the first`, `was to investigate`, `was to determine` (3-word).
-    * *Genre Breakdown:* Automatically ranks genres by relative frequency, showing `study` peaks in *Academic prose*, followed by *Magazines* and *Newspapers*, and is rarest in *Informal speech* and *Written-to-be-spoken*.
+### Scientific Rigor & Statistical Thinking
+
+Following Karl Popper's criterion of **falsifiability**, corpus linguistics treats claims about language as empirical hypotheses that must be tested systematically against transparent, replicable data. Statistics provides mathematical models (such as means or regression lines) to uncover patterns in complex quantitative data.
+
+### Dataset Structure & Variable Types
+
+In corpus statistics, a **dataset** is a table where each **row = a case** (e.g., a text, speaker, or linguistic occurrence) and each **column = a variable**:
+- **Linguistic variables:** Frequencies or properties of linguistic features (e.g., relative frequency of *I* per 1,000 words).
+- **Explanatory (independent) variables:** Contextual metadata (e.g., genre, publication date, speaker gender, proficiency level).
+
+| Variable Type | Description | Corpus Example |
+| :--- | :--- | :--- |
+| **Nominal** | Unordered categories (numbers are arbitrary labels). | Speaker gender (`0 = male`, `1 = female`), genre. |
+| **Ordinal** | Categories with an inherent rank order. | L2 proficiency (`1 = pre-intermediate`, `2 = intermediate`, `3 = advanced`), wordlist rank. |
+| **Scale** | Measurable quantities supporting arithmetic (`+`, `-`, `×`, `÷`). | Relative word frequency per 1,000 or 1M words. |
+
+### Central Tendency, Dispersion & Outliers
+
+- **Measures of Central Tendency:** **Mean** ($\bar{x}$, sensitive to outliers), **Median** (middle value, robust to extreme values), and **20% Trimmed Mean**.
+- **Measures of Dispersion:** **Range** ($\max - \min$), **Interquartile Range (IQR)** (middle 50% of values; robust to outliers), and **Standard Deviation (SD)**.
+- **Outlier vs. Rogue Value:** Always inspect extreme values before modeling. An **outlier** is a genuine, valid data point that stands out; a **rogue value** is a measurement, typing, or POS-tagging error that must be corrected.
+- **Skewness:** Unlike many natural variables that follow a bell-shaped **normal distribution**, linguistic frequency data is typically **positively skewed** (most texts have low counts, with a long right tail).
+
+### Four Dimensions of Corpus Analysis
+
+Never conflate **statistical significance**, **practical importance**, and **linguistic meaningfulness**—in massive corpora, even trivial differences can yield tiny *p*-values.
+
+| Dimension | Core Question | Key Concepts / Metrics |
+| :--- | :--- | :--- |
+| **1. Data Exploration** | What are the main tendencies in the data? | Boxplots, histograms, scatterplots, means, medians, SDs. |
+| **2. Inferential Statistics** | Is the sample difference likely real in the population, or due to sampling error? | Null Hypothesis ($H_0$), Alternative Hypothesis ($H_1$), *p*-value (e.g., $p < .05$), **95% Confidence Intervals** (non-overlapping CIs indicate group differences). |
+| **3. Effect Size** | How *large* (practically important) is the effect? | Standardized measures: Cohen's $d$, odds ratio, $r$ (guidelines: $0.1$ small, $0.3$ medium, $0.5$ large). |
+| **4. Linguistic Interpretation** | Is the effect linguistically or socially meaningful? | Grounding statistical patterns back in discourse, register, and social context. |
+
+### Corpus Design, Research Designs & Seven Types of Bias
+
+Corpora vary along key design axes: **General** vs. **Specific**, **Synchronic** (one time point) vs. **Diachronic** (across time), and **Sample-based** vs. **Population-based** (where all texts exist, e.g., all plays by Shakespeare, so inferential statistics can be skipped). Traditional general corpora use a **sampling frame** (e.g., the Brown family's 15 genres × 500 texts × 2,000 words = 1M words), whereas **Web as Corpus** initiatives crawl online text at massive scale (though omitting face-to-face speech).
+
+**Seven Corpus Biases to Guard Against:**
+1. **Text sample bias:** Sampling only beginnings or ends of texts (which have distinct discourse structures).
+2. **Topic bias ("whelk problem"):** Over-representing one topic so rare domain words appear artificially frequent.
+3. **Non-coverage bias:** Favoring "visible" published texts over private letters, emails, or everyday speech.
+4. **Traditional text type bias:** Ignoring emerging digital genres (blogs, social media, forums).
+5. **Legal considerations bias:** Restricting sampling to out-of-copyright or Creative Commons texts.
+6. **Practicality bias:** Over-sampling texts simply because they are easy to scrape or download.
+7. **Self-selection bias:** Relying on volunteers (e.g., only highly motivated students submitting essays).
+
+**Three Corpus Research Designs:**
+1. **Whole-Corpus Design:** Unit of analysis = entire corpus or large subcorpus (ignores internal text-level variation).
+2. **Individual Text / Speaker Design:** Unit of analysis = each text or speaker (enables dispersion, boxplots, and *t*-tests across authors).
+3. **Linguistic Feature Design:** Unit of analysis = each individual token/construction occurrence (e.g., coding every passive as short vs. long *by*-passive, spoken vs. written, and genre).
+
+### Effective Visualization & Mini Case Study
+
+- **Why Boxplots Beat Bar Charts:** A bar chart comparing 3 corpora displays only 3 numbers, hiding dispersion and outliers. A **boxplot** (with overlaid means and individual data points) uses the same space to show ~46 pieces of information (median, IQR, whiskers, mean, and outliers).
+- **Other Key Plots:** **Histograms** (distribution shape of one variable), **Error Bars** (95% CIs for population inference), **Scatterplots & Matrices** (relationships between 2+ scale variables, e.g., inverse relationship between `the` and `I` in spoken BNC64), and **Geomapping**.
+- **Case Study — *Do fiction writers use more adjectives than academics?*** (Brezina, 2018, §1.6):
+  - **Data:** BNC Fiction (16.08M words, 432 files) vs. BNC Academic (15.62M words, 501 files), using an **individual text design**.
+  - **Finding:** Contrary to a novelist's intuition, **academics use significantly more adjectives** (**857** vs. **575** per 10,000 words; $t(714.67) = -26.78, p < .001$, large effect size $r = .708$, non-overlapping 95% CIs, and greater stylistic homogeneity among fiction writers).
 
 ---
 
-### 4.3 Worksheet 1 Summary & CQL Reference Guide
+## 8. Perspectives from the Field (Practitioner Interviews)
 
-*Based on Documents 13 & 14 (`Worksheet_1.pdf` & `Worksheet_1_answers.pdf` — BNC2014 2.0 CLAWS7)*
+Week 1 includes three interviews illustrating how corpus methods operate in real-world research and data construction:
 
-#### Task 1 & Task 3 Reference Results (BNC2014 2.0)
+- **Prof. Elena Semino (Director of CASS) — Real-World Applications & Healthcare Communication:**
+  - Shows how corpus linguistics bridges the divide between **quantitative** medical research (e.g., randomized controlled trials) and **qualitative** narrative research by letting analysts zoom seamlessly from billion-word statistics down to individual patient interactions.
+  - **McGill Pain Questionnaire Study:** Analyzing its 78 pain descriptors in the 2-billion-word **Oxford English Corpus** revealed massive familiarity gaps (everyday *hot/cold* vs. rare *rasping*, *taut*, and *lancinating*) and **collocation bias**—patients disproportionately pick strong collocates of *pain* (*sharp*, *throbbing*) regardless of intended pain intensity.
+  - Highlights other CASS projects: online cancer forums, L2 learner exam corpora (**Trinity Lancaster Corpus**), Shakespeare's lexical innovation (e.g., converting *incarnadine* from adjective to verb in *Macbeth*), financial report risk analysis, and EEG studies of collocations in the brain.
 
-| Query / Filter | Relative Freq. (per 1M) | Texts (out of 88,171) |
-| :--- | :---: | :---: |
-| `research` | $308.39$ | $7,809$ |
-| `research*` | $375.81$ | $8,702$ |
-| `research and *` | $23.34$ | $1,480$ |
-| `*ment` | $3,584.55$ | $49,023$ |
-| `ADJECTIVE research` | $89.02$ | $3,375$ |
-| `FOOD` *(semantic smart search)* | $5,023.35$ | $38,518$ |
-| `SWEARWORDS` *(semantic smart search)* | $813.88$ | $8,565$ |
-| `[hw="walk"]` *(all lemmas: noun + verb)* | $303.44$ | $8,278$ |
-| `[hw="walk" pos="V.*"]` *(verb lemma only)* | $254.42$ | $7,213$ |
-| `new` + Filter `york` `[anywhere RIGHT]` | $68.63$ ($7,021$ hits) | $3,655$ |
-| `old` + Filter `f*` `[in R1 position]` | $29.33$ ($3,001$ hits) | $2,048$ |
-| `time` + Filter `this` `[L1]` & `was` `[R2]` | $4.48$ ($458$ hits) | $394$ |
+- **Ruth Avon (Audio Transcriber, CASS — 8.5 Years) — Building Spoken Corpora:**
+  - Spoken corpora depend on meticulous human transcription ("detective work"): transcribing **1 hour of audio takes ~8 hours on average** (ranging from 4–5 hours up to 12 hours for fast, overlapping dialogic speech).
+  - **The 3-Stage "Rounds" Workflow:** (1) Fast first draft capturing content and speaker rhythm → (2) Detailed pass applying strict transcription conventions (contractions, false starts, fillers, unclear speech, timestamps) → (3) Visual/structural quality check (matching brackets, speaker IDs like `E:`/`S:`, avoiding Word auto-correcting authentic spoken repetitions).
+  - **Practical Toolkit:** *Express Scribe* software + a 3-pedal USB foot pedal (play, rewind, fast-forward), reusable document templates, a searchable regional/domain vocabulary bank, and the [Lancaster Spoken Language Transcription Guidelines](https://www.jbe-platform.com/content/table/10.1075/ijlcr.19001.gab.app3-tab1?fmt=ahah&fullscreen=true&lang=en).
 
-#### Task 2: Testing Intuitions on Phrasal Verbs (`carry` + Particle)
-* Searching `[hw="carry" pos="V.*"] PARTICLE` reveals $12$ particles: *about, along, around, back, down, in, off, on, out, over, round, through, up*.
-* **Most frequent particle:** **`carry out`** ($6,690$ hits across $3,786$ texts), followed by **`carry on`** ($3,461$ hits across $2,300$ texts), whereas `carry round` ($21$) and `carry about` ($28$) are rare.
-* Searching `[hw="carry" pos="V.*"] out NOUN` reveals typical objects: *work, tests, surgery, routine, research, projects, interviews, attacks, maintenance, investigations, analysis, improvements*.
+- **Prof. Tony McEnery (Lancaster University) — From Symbolic AI to Empirical Corpus Linguistics:**
+  - Recounts his journey from undergraduate law and coding Super Basic on a Sinclair QL to discovering Garside, Leech, and Sampson's *Computational Analysis of English* (1987). While 1980s **symbolic AI** relied on brittle hand-crafted logic rules, Lancaster's statistical corpus approach achieved **96–97% accuracy** on unseen, naturally occurring text.
+  - Reflects on early corpus teaching with the 50,000-word *Longman Mini Concordancer*, the interdisciplinary nature of linguistics (straddling humanities, social sciences, and computing), and a core scientific maxim:
+    > *"We must never mistake reality for the model. If the model clashes with reality in economics or linguistics or politics, reality isn't wrong—the model is."*
 
-#### Task 4: Essential CQL Syntax Cheatsheet
+---
 
-| Research Goal | CQL Query |
+## 9. Knowledge Check & Week 1 Discussion Exercise
+
+### Self-Assessment Quiz
+
+1. **What are concordances in corpus linguistics?**
+   - A) A measurement of how often a word occurs per million words.
+   - B) A particular format of display of an expression of interest in its immediate context.
+   - C) An electronic database similar to a dictionary.
+   - D) A large collection of words such as a collection of books, newspapers, or magazines.
+
+2. **What is the main reason for using corpora?**
+   - A) Other methods of language analysis are not reliable.
+   - B) Computers can confirm our intuitions about language.
+   - C) Computers can help us discover interesting patterns in language which would be difficult to spot otherwise.
+   - D) With corpora we can answer all research questions about language.
+
+3. **Why is frequency important in corpus linguistics?**
+   - A) It reveals how important a word, expression, or feature is in usage.
+   - B) It measures how quickly software can process queries.
+   - C) It determines the correct meaning of a word in a dictionary.
+   - D) Corpus linguists like boasting about it.
+
+4. **What is the main difference between absolute frequency and relative frequency?**
+   - A) There is no difference; these are two terms for the same thing.
+   - B) Absolute frequency is always higher than relative frequency.
+   - C) Relative frequency only applies to grammatical words.
+   - D) Absolute frequency shows the number of occurrences in a corpus; relative frequency normalizes this against corpus size.
+
+5. **According to Zipf's law, how are words typically distributed in a corpus?**
+   - A) All words occur with roughly equal frequency.
+   - B) All words occur with sufficient frequencies in corpora of any size.
+   - C) Content words are always more frequent than grammatical words.
+   - D) Words occur with rapidly diminishing frequencies.
+
+6. **What is the BNC2014?**
+   - A) A large general corpus of current British English.
+   - B) A corpus of different genres of English writing.
+   - C) A large spoken corpus of British English.
+   - D) A specialized corpus representing the language of newspapers.
+
+7. **What does the term *semantic prosody* refer to in corpus linguistics?**
+   - A) The frequency with which a word occurs across different texts and genres.
+   - B) The rhythm or sound pattern of a word in spoken discourse.
+   - C) The typical positive or negative associations of a word in context.
+   - D) This term doesn't exist in corpus linguistics.
+
+8. **What key warning is emphasized by Adam Kilgarriff's argument *"Googleology is bad science"* and its parallel *"ChatGPT-logy is bad science"*?**
+   - A) Emerging technologies will eventually replace human linguists.
+   - B) Relying solely on a single technological tool without human control undermines scientific rigor.
+   - C) Google and ChatGPT cannot be used at all in linguistic research.
+   - D) Corpus linguistics should avoid incorporating any AI-based methods.
+
+&lt;details&gt;
+&lt;summary&gt;&lt;strong&gt;Click to View Quiz Answers&lt;/strong&gt;&lt;/summary&gt;
+
+1. **B** — Concordances (KWIC) display a target expression centered in its immediate left and right context.
+2. **C** — Corpora allow computational discovery of usage patterns that human intuition alone misses.
+3. **A** — Frequency indicates how prominent or important a word, phrase, or grammatical feature is in usage.
+4. **D** — Absolute frequency is the raw hit count; relative frequency normalizes it (e.g., per million words) to compare corpora of different sizes.
+5. **D** — Word frequencies drop sharply with rank (2nd ≈ 1/2 of 1st, 3rd ≈ 1/3, etc.), leaving most content words rare.
+6. **A** — The BNC2014 (~102M words, written + spoken) is a large general corpus of current British English.
+7. **C** — Semantic prosody captures the typical evaluative (positive, negative, or neutral) aura a word acquires from its recurring co-text.
+8. **B** — Uncritical reliance on an opaque, non-replicable tool without human analytical oversight compromises scientific validity.
+
+&lt;/details&gt;
+
+### Week 1 Discussion & Mini-Project Design Prompt
+
+Revisit your warm-up research question and draft a short **Corpus Design Proposal** (200–300 words) addressing:
+1. **Research Question & Hypothesis:** What linguistic pattern or NLP phenomenon will you investigate?
+2. **Corpus Selection & Size:** Would you use an existing general corpus (e.g., BNC2014), a specialized corpus, or build your own (via web scraping or transcription)? How large must it be given Zipf's law?
+3. **Annotation & Query Strategy:** What annotation layers (POS, lemma, USAS semantic tags, XML metadata) and CQL queries will you need?
+4. **Research Design & Bias Check:** Which design fits best (whole-corpus, individual text/speaker, or linguistic feature), and which of the 7 sampling biases must you mitigate?
+
+---
+
+## 10. Quick Glossary, Readings & Resources
+
+### Core Terminology
+
+| Term | Definition |
 | :--- | :--- |
-| `"English"` as a Noun (`N.*`) | `[word="English" pos="N.*"]` |
-| `"English"` as an Adjective (`J.*`) | `[word="English" pos="J.*"]` |
-| Any noun starting with the letter `z` | `[word="z.*" pos="N.*"]` |
-| `"English"` (Adj) + plural common noun (`NN2`) | `[word="English" pos="J.*"] [pos="NN2"]` |
-| `"English"` (Noun) immediately after a full stop | `/punc="\."/ [word="English" pos="N.*"]` |
-| Passive with $0\text{–}3$ adverbs in between | `[pos="VB.*"] [pos="R.*"]{0,3} [pos="V.N"]` |
-| Spoken passive allowing `er`/`erm` hesitations | `[pos="VB.*"] [word="er\|erm"]{0,3} [pos="R.*"]{0,3} [pos="V.N"]` |
+| **Collocate** | A word that systematically co-occurs with a node word within a defined window. |
+| **Concordance (KWIC)** | Display of all occurrences of a search term (node) centered in its immediate left and right context. |
+| **Corpus** (*pl.* **corpora**) | A principled, machine-readable collection of naturally occurring written or spoken texts representative of a language or variety. |
+| **CQL** | *Corpus Query Language* — formal bracketed syntax using regex and linguistic attributes (`word`, `hw`, `pos`, `sem`) for precise searches. |
+| **Dispersion** | How widely and evenly a linguistic feature is distributed across texts, speakers, or genres in a corpus. |
+| **Node** | The target word, phrase, or grammatical structure being searched in a concordance. |
+| **POS Tagging** | Automatic or manual annotation of each token with its grammatical word class (e.g., CLAWS7 tags `NN1`, `NN2`, `V.*`). |
+| **Semantic Prosody** | The consistent positive, negative, or neutral evaluative meaning a word acquires through its typical collocational context. |
+| **Semantic Tagging** | Annotating words with semantic domain categories (e.g., the USAS tagset in `#LancsBox X`, such as `P1` Education or `E2` Emotion). |
+| **Text** | The basic structural unit of a corpus; a corpus is a collection of multiple texts. |
 
----
+### Core Readings
 
-## 📊 5. Foundations of Corpus Statistics & Research Design (Brezina, 2018, Ch. 1)
+- **Brezina, V. (2025).** Corpus linguistics and AI: `#LancsBox X` in the context of emerging technologies. *International Journal of Language Studies*, 19(2), 75–90. DOI: [10.5281/zenodo.15250820](https://doi.org/10.5281/zenodo.15250820)
+- **Brezina, V. (2018).** *Statistics in Corpus Linguistics: A Practical Guide* (Chapter 1: Statistics Meets Corpus Linguistics). Cambridge University Press.
+- **Kilgarriff, A. (2007).** Last words: Googleology is bad science. *Computational Linguistics*, 33(1), 147–151.
+- **McEnery, T., & Brezina, V. (2022).** *Fundamental Principles of Corpus Linguistics*. Cambridge University Press.
+- **Brezina, V., & Gablasova, D. (2024).** *A Frequency Dictionary of Multi-Word Expressions in British English*. Routledge.
 
-*Based on Reading 17: Brezina, V. (2018), Statistics in Corpus Linguistics: A Practical Guide, Chapter 1, Cambridge University Press.*
+### Tools & Further Links
 
-### 5.1 Corpus Linguistics as a Scientific Method
-
-* **Falsifiability & Empirical Evidence (Karl Popper):** Scientific claims about language must be testable against systematically collected empirical data and capable of being falsified (unlike purely introspective claims or poetic metaphors).
-* **Transparency & Replicability:** Researchers must document their corpora and methods openly so follow-up studies can verify or challenge results (avoiding "black-box" proprietary corpora locked behind corporate walls).
-* **Descriptive vs. Inferential Statistics:**
-  * *Descriptive Statistics:* Summarizes a dataset using central tendency (**Mean**, **Median**, **20% Trimmed Mean**) and spread (**Range**, **Interquartile Range [IQR]**, **Standard Deviation [SD]**). Note: linguistic frequency distributions are typically **positively skewed**, making the **median** and **IQR** far more robust to extreme **outliers** (or data-entry **rogue values**) than the mean.
-  * *Inferential Statistics:* Tests whether patterns observed in a corpus **sample** generalize to the wider **population** via Null-Hypothesis Significance Testing (**NHST**, $p < 0.05$) and **$95\%$ Confidence Intervals (CIs)**.
-
----
-
-### 5.2 Corpus Design, Sampling Frames, and Seven Types of Bias
-
-Because true random sampling of all human language is impossible, builders use a stratified **sampling frame** (such as the **Brown Family Sampling Frame**: $500$ text samples of $2,000$ words each across $15$ genre categories `A–R` $= 1\text{M}$ words) while guarding against **seven major biases**:
-
-1. **Text Sample Bias:** Sampling only beginnings or endings of texts overrepresents introductory or concluding formulas (e.g., *in sum, to conclude*).
-2. **Topic Bias (The "Whelk Problem"):** Including too many texts on a single niche topic artificially inflates topic-specific words in small corpora.
-3. **Non-Coverage Bias:** Over-relying on visible, published texts while ignoring private letters, emails, or casual speech.
-4. **Traditional Text Type Bias:** Relying solely on 1960s print categories while omitting emerging digital registers (blogs, tweets, forums).
-5. **Legal Considerations Bias:** Restricting selection purely to out-of-copyright or Creative Commons texts.
-6. **Practicality Bias:** Over-sampling texts simply because they are easy to scrape or download.
-7. **Self-Selection Bias:** Relying purely on voluntary contributors (e.g., only highly motivated students submitting essays).
-
-> **Crucial Principle on Corpus Size & Data Sparsity:** Unless a corpus captures the entire population (e.g., the complete works of Shakespeare), **absence of evidence is not evidence of absence**. Rare words (like *uninhabitably*, which occurs $0$ times in BE06 and BNC1994, and only $4$ times in the $20\text{-billion-word}$ *EnTenTen13*) require massive corpora.
-
----
-
-### 5.3 Three Core Research Designs & The Four Dimensions of Analysis
-
-1. **Three Research Designs (Data Shapes):**
-   * **Whole Corpus Design:** Compares aggregate frequencies across entire corpora or large sub-corpora.
-   * **Individual Text/Speaker Design:** Each row in the spreadsheet is an individual text or speaker, enabling distribution/dispersion modeling (boxplots, $t$-tests, ANOVA).
-   * **Linguistic Feature Design:** Each row is a single concordance token coded for contextual variables (e.g., short passive vs. long `by`-passive across speech vs. writing).
-2. **Four Separate Dimensions of Corpus Analysis:**
-   1. **Data Exploration:** What are the main tendencies? (*Boxplots, scatterplots, means, medians, SDs*).
-   2. **Inferential Statistics:** Do we have enough evidence against $H_0$? (*$p$-values, $95\%$ CIs*).
-   3. **Effect Size:** How large is the difference in standardized terms? (*Pearson's $r$: $0.1 = \text{small}$, $0.3 = \text{medium}$, $0.5 = \text{large}$; or Cohen's $d$*).
-   4. **Linguistic / Social Interpretation:** Is the difference meaningful in linguistic and social reality?
-
----
-
-### 5.4 Case Study: Do Fiction Writers Use More Adjectives Than Academics?
-
-* **Hypothesis ($H_1$):** A novelist claims academic writing is dry because academics use fewer adjectives than fiction writers.
-* **Data:** BNC Academic sub-corpus ($501$ texts, $15.62\text{M}$ words) vs. BNC Fiction sub-corpus ($432$ texts, $16.08\text{M}$ words).
-* **Findings:**
-  * Boxplots, non-overlapping $95\%$ CIs, and an independent samples $t$-test ($t(714.67) = -26.78, p < .001$) **falsify $H_1$ in the opposite direction** with a **large effect size ($r = .708$)**.
-  * Academic writers use an average of **$857$ adjectives per $10,000$ words**, compared to **$575$ per $10,000$ words** in fiction—over $280$ more adjectives per $10,000$ words! (Fiction writers are also much more homogeneous in their adjective rates, whereas academic prose spans a wider range).
-
----
-
-## 🎙️ 6. Expert Conversations: Healthcare Discourse, Transcription & Lancaster Origins
-
-### 6.1 In Conversation with Prof. Elena Semino: Healthcare Communication & The McGill Pain Questionnaire
-
-*Based on Video 1.20 — Prof. Vaclav Brezina interviews Prof. Elena Semino (Director of CASS, Lancaster University)*
-
-* **Sensitive & Stigmatized Communication:**
-  * Semino's research spans healthcare communication, metaphors of illness (e.g., cancer patients' online forums and end-of-life care), and stylistic analyses of narratives featuring neurodivergent or stigmatized protagonists (autism spectrum disorder, schizophrenia).
-* **Case Study: Auditing the McGill Pain Questionnaire with the $2\text{-Billion-Word}$ Oxford English Corpus:**
-  * The **McGill Pain Questionnaire** (created in the 1970s) asks chronic pain patients to select from **$78$ pain descriptors** grouped into $20$ categories intended to measure **pain intensity**.
-  * Analyzing all $78$ words in the $2\text{B}$-word Oxford English Corpus revealed two major linguistic flaws:
-    1. **Extreme Frequency Disparities:** Everyday words like `hot` and `cold` appear hundreds of thousands of times, whereas obscure words like `rasping`, `taut`, or `lancinating` are virtually unknown to ordinary patients.
-    2. **Collocational Interference:** Within intensity groups, patients overwhelmingly select whichever word collocates most strongly with `pain` in everyday English (e.g., `sharp` or `throbbing`) regardless of whether it represents the mildest or most severe intensity level—distorting intensity diagnosis.
-  * **Impact:** Provides empirical evidence to advise clinicians on the questionnaire's limits and design new, corpus-informed diagnostic tools.
-* **Bridging Quantitative & Qualitative Medical Research:** Corpus linguistics bridges the divide in medicine between quantitative **Randomized Controlled Trials (RCTs)** and qualitative **patient narrative studies**, while supporting diverse CASS projects (media representations of obesity, first-person psychosis accounts, L2 exam corpora, Shakespeare's lexicon—showing `incarnadine` already existed as an adjective before Shakespeare converted it into a verb in *Macbeth*—corporate financial reporting, and EEG studies of collocation processing in the brain).
-
----
-
-### 6.2 Ruth Avon: The Art and Science of Spoken Corpus Transcription
-
-*Based on Video 1.21 — Prof. Vaclav Brezina interviews Ruth Avon (Senior Audio Transcriber, CASS)*
-
-* **The "Rounds" Workflow (8–12 Hours per 1 Hour of Audio):**
-  1. **Round 1 (First Draft — *What* is said):** Create file IDs matching the audio and transcribe as rapidly as possible without pausing excessively, tuning into speaker accents, fillers, and topic context.
-  2. **Round 2 (Detailed Linguistic Pass — *How* it is said):** Re-listen carefully while strictly applying the **Lancaster Spoken Language Transcription Guidelines**—resolving unclear speech, distinguishing a possessive `'s` from a false start, marking overlapping speech, contractions, foreign words, pauses, and inserting timestamps.
-  3. **Round 3 (Visual & Structural Audit):** Scan the transcript visually to ensure every opened bracket is closed, timestamps align, and speed-typing errors (such as typing a semicolon `;` instead of a colon `:` in speaker tags `E:` / `S:`) are eliminated so XML/corpus parsers do not break.
-* **Practical Tools & Tips for Spoken Transcription:**
-  * **Hardware & Software:** Use **Express Scribe** paired with a **three-pedal USB foot pedal** (Play, Fast-Forward, Rewind) and timestamp hotkeys; occasionally speeding playback up slightly can make slurred speech easier to parse than slowing it down.
-  * **Maintain a Searchable Term Bank:** Keep a running reference glossary of recurring regional place names, cultural festivals, proper nouns, and dialect spellings for consistency across transcribers.
-  * **Avoid "Expectation Bias":** Always transcribe *exactly what was uttered*, not a sound-alike or what you predict the speaker meant to say.
-
----
-
-### 6.3 Prof. Tony McEnery: Forty Years at Lancaster, Symbolic AI vs. Corpora, and CASS
-
-*Based on Video 1.22 — Prof. Vaclav Brezina interviews Prof. Tony McEnery (Lancaster University)*
-
-* **From Law & Symbolic AI to Corpus Linguistics (1983–Present):**
-  * Arrived at Lancaster in October 1983 (initially to study Law before switching to Linguistics under pragmatics pioneer **Jenny Thomas**, and teaching himself procedural programming on a **Sinclair QL**).
-  * After an IT conversion MSc at Leicester, McEnery worked at Liverpool University building **Symbolic AI** expert systems for Social Security benefits—hand-coding brittle logical rules that broke whenever real human phrasing varied slightly.
-  * **The 1987 Conversion Moment:** Browsing Parry's bookshop in Liverpool, McEnery discovered Garside, Leech, and Sampson's *The Computational Analysis of English* (1987), realizing that statistical corpus models achieved **$96\text{–}97\%$ accuracy** on unseen texts. Soon after, **Geoffrey Leech** conducted an impromptu "ambush interview" during a PhD supervision in Jenny Thomas's office and hired McEnery onto Lancaster's IBM treebank project.
-* **Teaching Milestones & Public Research Leadership:**
-  * In Autumn 1992, McEnery introduced Lancaster's first undergraduate corpus labs using the **Longman Mini Concordancer** ($30\text{k–}50\text{k}$ word limit, keyboard-driven menus), where student **Ilka Mindt** famously built a corpus of Noam Chomsky's writings to test Chomsky's own syntactic claims.
-  * Later served as Director of Research at both the **AHRC** and **ESRC**, spearheading UK Doctoral Training Centres and demonstrating how corpus linguistics straddles the Humanities, Social Sciences, and Computing.
-  * **Closing Principle:** *"We must never mistake reality for the model. If a linguistic or economic model clashes with empirical reality, reality isn't wrong—the model is."*
-
----
-
-## 🌍 7. Community Research Showcase, Troubleshooting FAQ & Study Pathways
-
-### 7.1 Cohort Research Projects
-
-* **Social Media, Discourse & Representation:** Anti-migrant sentiment and hate speech in Libyan dialect Arabic on Facebook (`Al_Zwawi`); public conflation of *autistic meltdown* and *temper tantrum* (`ElizabethODonovan`); misogynistic language in film/TV transcripts (`Tibahaider123`); streaming platform feedback (`Yi970912`); and language around home, farm, and wild animals in conservation (`an_nguyenh54`).
-* **Healthcare & Clinical Linguistics:** Multilingual (English, Urdu script/Romanised, Quranic Arabic) forum corpus on antenatal anxiety in Pakistan (`Faiza_0808`); perceptions and pain descriptions among Kerala nurses in the US (`renee5646`, `heyakate`); and Jeffersonian transcription of aphasic speech (`ElizabethODonovan`).
-* **Education (TESOL/EAP) & AI:** Modal verbs in Japanese EFL textbooks vs. native corpora (`mariko_53`); learner corpora, Data-Driven Learning (DDL), and Academic Word List (AWL) collocations (`heyakate`, `QD_2504_SF4R`); and syntax/semantics of ChatGPT student responses (`xtiancuaderno`).
-* **Dialectology, Historical & Workplace:** Generational vocabulary change in Hainanese (`YawTsek`); spoken Najdi Arabic noun phrase morphosyntax (`mfaalshahrani1`); German and Latin lexical similarities (`Marcos-Escobedo`); W.E.B. Du Bois political theory concordances (`RobertWms`); and corporate values across company websites vs. HR policies (`eloiseleeson-smith`).
-
----
-
-### 7.2 Software & Methodology FAQ
-
-* **Is `#LancsBox 6.0` the same as `#LancsBox X`?**
-  * No; `#LancsBox X` is the newer release used throughout this course with updated CQL, Smart Searches, Corpus Hub, and Summary Tables.
-* **Why did searching `carry` give different results in the activity?**
-  * Typing `carry` only searches the exact word form *carry*. To include inflected forms (*carries, carried, carrying*), use lemma/headword search (`[hw="carry"]`) or Smart Search.
-* **What does sorting by the `Node` column do?**
-  * It sorts concordance lines alphabetically by the word form in the node position (useful when your query matches multiple word forms via wildcards, lemmas, or Smart Searches); if every node is identical, clicking `Node` resets/randomizes the order.
-* **Where do I report OS/Java crashes or script rendering issues?**
-  * For issues like Alpine Linux OpenJDK `libprism_es2.so` crashes, macOS installation blocks, or blank Arabic script lines in KWIC, use the helpdesk form at **[lancsbox.lancs.ac.uk](https://lancsbox.lancs.ac.uk)**.
-
----
-
-### 7.3 Further Study at Lancaster University & Core References
-
-#### Postgraduate Study Pathways (Video 1.23)
-Lancaster University offers part-time, distance-learning postgraduate degrees in Corpus Linguistics (**1-year Postgraduate Certificate** and **2-year MA in Corpus Linguistics**). Learners who complete this MOOC qualify for a **£500 tuition fee discount** and direct credit exemption from the introductory module via the **MOOC Entry Route**.
-
-#### Core References Cited in Week 1
-* **Brezina, V. (2018).** *Statistics in Corpus Linguistics: A Practical Guide*. Cambridge University Press.
-* **Brezina, V. (2025).** *Corpus linguistics and AI: #LancsBox X in the context of emerging technologies*. International Journal of Language Studies, 19(2), 75–90.
-* **Brezina, V., & Gablasova, D. (2024).** *A Frequency Dictionary of Multi-Word Expressions in British English: Core Vocabulary and Exercises for Learners*. Routledge.
-* **Brezina, V., & McEnery, T. (2020).** *Introduction to corpus linguistics*. In N. Tracy-Ventura & M. Paquot (Eds.), *The Routledge Handbook of Second Language Acquisition and Corpora* (pp. 11–22). Routledge.
-* **Brezina, V., & Platt, W. (2024).** *#LancsBox X* [Software]. Lancaster University. [lancsbox.lancs.ac.uk](https://lancsbox.lancs.ac.uk)
-* **Garside, R., Leech, G., & Sampson, G. (Eds.). (1987).** *The Computational Analysis of English: A Corpus-Based Approach*. Longman.
-* **Kilgarriff, A. (2007).** *Last words: Googleology is bad science*. Computational Linguistics, 33(1), 147–151.
-* **McEnery, T., & Brezina, V. (2022).** *Fundamental Principles of Corpus Linguistics*. Cambridge University Press.
-* **McEnery, T., & Hardie, A. (2011).** *Corpus Linguistics: Method, Theory and Practice*. Cambridge University Press.
-* **McEnery, T., Xiao, R., & Tono, Y. (2006).** *Corpus-Based Language Studies: An Advanced Resource Book*. Routledge.
-* **Searle, J. R. (1980).** *Minds, brains, and programs*. Behavioral and Brain Sciences, 3(3), 417–424.
-* **Shumailov, I., et al. (2024).** *AI models collapse when trained on recursively generated data*. Nature, 631(8022), 755–759.
-* **Turing, A. M. (1950).** *Computing machinery and intelligence*. Mind, 59, 433–460.
+- **Software & Manual:** [`#LancsBox X`](https://lancsbox.lancs.ac.uk/) | [`#LancsBox` Helpdesk](https://lancsbox.lancs.ac.uk/helpdesk/en/)
+- **Interactive Timeline:** [Visual History of Corpus Linguistics Tools](https://lancsbox.lancs.ac.uk/history/)
+- **Statistics Companion:** [Lancaster Stats Tools Online](https://corpus-stats.lancs.ac.uk/)
+- **Spoken Transcription:** [Lancaster Spoken Language Transcription Guidelines](https://www.jbe-platform.com/content/table/10.1075/ijlcr.19001.gab.app3-tab1?fmt=ahah&fullscreen=true&lang=en)
+- **Research Centre & Credit-Bearing Study:** [CASS Research Centre](https://cass.lancs.ac.uk/) | Lancaster Online [MA in Corpus Linguistics](https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/corpus-linguistics-distance-ma/) & [PGCert in Corpus Linguistics](https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/corpus-linguistics-distance-pgcert/)
