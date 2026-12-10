@@ -132,4 +132,4 @@ Where corpus linguistics meets computational linguistics and natural language pr
 
 ## Credits & Attribution
 
-The 8-week course materials (`week1_readme.md`–`week8_readme.md`) are adapted from the open corpus linguistics curriculum developed at **Lancaster University** and the **ESRC Centre for Corpus Approaches to Social Science (CASS)**, led by Prof. Vaclav Brezina, Prof. Tony McEnery, Dr. Andrew Hardie, Dr. Dana Gablasova, and Prof. Paul Rayson.
+The 8-week course materials (`week1_readme.md`–`week8_readme.md`) are adapted from the open corpus linguistics curriculum developed at **Lancaster University** and the **ESRC Centre for Corpus Approaches to Social Science (CASS)**, led by Prof. Vaclav Brezina, Prof. Tony McEnery, Dr. Andrew Hardie, Dr. Dana Gablasova, and Prof. Paul Rayson delivered by Microsoft EDX.
