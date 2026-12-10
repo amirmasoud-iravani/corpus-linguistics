@@ -1,3 +1,480 @@
+# Week 2: Collocations, Keywords, Diachronic Change & Statistical Foundations
+
+> **Course:** Corpus Linguistics and New Technologies: Data, Language, Society (8-Week Course)
+> **Adapted from:** Lancaster University & the ESRC Centre for Corpus Approaches to Social Science ([CASS](https://cass.lancs.ac.uk/))
+> **Lead Instructors:** Prof. Tony McEnery & Prof. Vaclav Brezina
+> **Target Audience:** Beginner to Intermediate (designed for MSc students in NLP & Computational Linguistics)
+
+## Overview & Learning Objectives
+
+Welcome to **Week 2** of this 8-week course on Corpus Linguistics. In Week 1, we explored raw frequency lists and KWIC concordances—and quickly noticed a core limitation: the top 10 most frequent words in almost any English corpus look virtually identical (`the`, `of`, `and`, `to`, `a`, `in`...). To uncover meaning, discourse framing, and historical shifts at scale, we have to **manipulate frequency statistically**. Week 2 introduces the two workhorse analytical techniques of corpus linguistics—**collocation** and **keywords**—alongside diachronic corpus analysis, collocation networks in `#LancsBox X`, and the foundations of statistical inference.
+
+By the end of Week 2, you will be able to:
+
+- Define **collocation** and distinguish it from **colligation**, **semantic preference**, and **discourse prosody**.
+- Configure collocation parameters (**span/window**, **frequency thresholds**, **sentence boundaries**) and explain why **Mutual Information (MI)**, **Dice / Log Dice**, **t-score**, **Log-Likelihood**, and **Delta P** surface very different collocates.
+- Identify and interpret **keywords** across two corpora using statistical tests (**chi-square** and **log-likelihood**), dispersion checks, and the four common keyword categories.
+- Analyze **diachronic language change** across matched corpora (the Brown family, 1931–2006), distinguishing declining words, emerging/increasing words, and **lock words**.
+- Use **`#LancsBox X` GraphColl** to compute association measures, filter collocates by lemma and part of speech, and construct multi-node **collocation networks**.
+- Distinguish **descriptive** vs. **inferential statistics**, interpret **$p$-values**, **95% confidence intervals**, and **effect sizes**, and separate statistical significance from linguistic meaningfulness.
+- Connect corpus methods to cognitive theory (**Lexical Priming**) and the historical roots of statistical NLP (**LOB**, **CLAWS**, and the **BNC**).
+
+> **Warm-Up Activity (Before You Begin — 2 Minutes):** Without using a dictionary or search engine, write short definitions for two everyday words: **`diamond`** and **`cause`**. Keep your notes—you will test your linguistic intuition against real corpus data at the end of this module.
+
+## 1. Collocation: Words & the Company They Keep
+
+### Why Raw Frequency Isn't Enough
+
+If you rank words by raw frequency in a general English corpus, grammatical function words dominate the top of the list (for example, in the lecture's sample corpus: `1. the (64,420)`, `2. of (31,109)`, `3. and (27,002)`, `4. to (26,062)`, `5. a (21,972)`, `6. in (18,978)`, `7. is (9,961)`, `8. that (9,896)`, `9. was (9,368)`, `10. it (9,298)`). Because top-10 frequency lists look much the same across corpora, corpus linguists examine **how words co-occur with other words** rather than counting words in isolation.
+
+### Formal Definition
+
+> **Collocation:** *"The systematic co-occurrence of words in use"* — identified statistically across text and discourse.
+
+Rooted in J. R. Firth's famous maxim (*"You shall know a word by the company it keeps"*), collocation captures the habitual lexical partnerships that shape a word's meaning and form multi-word building blocks of language—such as `telephone – operator`, `back – front` (*back to front*, *front and back*), and `tell – story` (*tell me a story*).
+
+Consider the word **`diamond`** in the British National Corpus (BNC). Its statistically strong collocates include:
+
+> `multichip`, `solitaire`, `sapphire`, `jubilee`, `bingo`, `bracelet`, `graphite`, `brooch`, `cluster`, `necklace`, `waterfall`, `moth`, `ruby`, `presenter`, `ring`, `earrings`, `eternity`, `pearl`, `paste`, `engagement`, `shaped`, **`tricks`**, `rings`, `tiger`, `pin`, `anne`, `atoms`, `celebrated`, `dogs`, `rough`, `gold`, `dealer`, `shapes`, `mining`, `anniversary`, `victoria`, `neil`, `stone`, `queen`, `wedding`
+
+Most people easily intuit jewelry terms (`ring`, `gold`, `wedding`, `sapphire`), yet corpus evidence immediately surfaces less obvious senses—such as `jubilee` / `anniversary` (60th anniversary), `graphite` / `atoms` (chemistry), `neil` (Neil Diamond), and **`tricks`** (from the card game Bridge, where *diamonds* is a suit used to win tricks).
+
+### Core Collocation Parameters
+
+Before computing collocates, you must specify three operational settings:
+
+1. **Span (Collocation Window):** How many words to the left and right of the target **node** word are counted. A symmetric span of **`±5 words` (`5L–5R`)** is empirically productive in English (narrower windows like `2L–2R` capture tighter syntactic phrases). Notice that collocates can appear on either side of the node—for instance, in BNC concordances of `company`, `keep`/`keeps` occurs both left (*keeps me company*) and right (*a word may be known by the company it keeps*).
+2. **Minimum Frequency Threshold:** Setting a floor (e.g., at least `10` co-occurrences in a 100M-word corpus, or `> 5` in `#LancsBox` default settings) filters out chance one-off pairings.
+3. **Sentence Boundaries:** Whether the collocation window stops at punctuation/sentence boundaries (Prof. Tony McEnery recommends stopping at sentence boundaries so unrelated sentences do not bleed together, though some researchers allow crossing them).
+
+### Comparing Collocation Statistics: `company` and `love` in the BNC
+
+Ranking collocates by **raw co-occurrence frequency** simply rediscovers function words and punctuation. Choosing an **association measure** balances co-occurrence frequency against **exclusivity** (how uniquely tied two words are compared to their overall corpus frequencies).
+
+#### Case Study A: Collocates of `company` (BNC, Top 10)
+
+| Rank | Raw Frequency (Co-occ. / Corpus Freq.) | Mutual Information — MI (Co-occ. / Corpus Freq. / MI) | Dice Coefficient (Co-occ. / Corpus Freq. / Dice) |
+| :--- | :--- | :--- | :--- |
+| 1 | `the` (26,151 / 6,041,234) | `ec-listed` (5 / 6 / 8.62) | `insurance` (446 / 7,027 / 0.0190) |
+| 2 | `,` (10,307 / 5,014,383) | `anglo-persian` (6 / 8 / 8.47) | `parent` (311 / 3,728 / 0.0143) |
+| 3 | `a` (8,314 / 2,164,238) | `worshipful` (34 / 49 / 8.36) | `shares` (340 / 8,386 / 0.0141) |
+| 4 | `of` (7,039 / 3,042,376) | `anglo-iranian` (9 / 13 / 8.36) | `record` (350 / 14,808 / 0.0128) |
+| 5 | `.` (5,969 / 4,713,133) | `clothworkers` (11 / 17 / 8.26) | `limited` (314 / 10,312 / 0.0125) |
+| 6 | `to` (5,553 / 2,593,729) | `'64` (8 / 13 / 8.19) | `says` (482 / 39,194 / 0.0122) |
+| 7 | `'s` (4,863 / 783,990) | `2/2` (6 / 12 / 7.89) | `'s` (4,863 / 783,990 / 0.0118) |
+| 8 | `and` (4,726 / 2,616,708) | `beller` (5 / 12 / 7.62) | `holding` (261 / 7,963 / 0.0109) |
+| 9 | `in` (4,689 / 1,937,819) | `petrobras` (7 / 17 / 7.61) | `has` (1,608 / 256,480 / 0.0109) |
+| 10 | `that` (2,619 / 1,118,985) | `d'oyly` (13 / 35 / 7.46) | `private` (287 / 17,572 / 0.0100) |
+
+#### Case Study B: Collocates of `love` (BNC: 22,265 hits in 1,983 texts across 100M words)
+
+| Rank | Raw Frequency (Co-occ.) | MI Score (Score) |
+| :--- | :--- | :--- |
+| 1 | `of` (3,345) | `affair` (6.3261) |
+| 2 | `i` (3,282) | `fallen` (5.8542) |
+| 3 | `and` (2,973) | `falling` (5.5687) |
+| 4 | `in` (2,879) | `fell` (5.0409) |
+| 5 | `to` (2,804) | `fall` (4.9721) |
+| 6 | `the` (2,306) | `god` (4.4238) |
+| 7 | `you` (2,288) | `making` (3.7614) |
+| 8 | `with` (1,947) | `story` (3.5276) |
+| 9 | `for` (1,192) | `'d` (3.4879) |
+| 10 | `a` (1,151) | `true` (3.3484) |
+
+**Key Practical Lesson:** **MI** measures affinity/exclusivity, but it mathematically **overstates association for very rare words** (e.g., `ec-listed` appearing 5 times out of 6 total corpus occurrences in just 1 text). Always pair MI with a sensible frequency cutoff (e.g., `>= 10`), or use **Dice / Log Dice**, which balances exclusivity with higher-frequency, generalizable collocates (`insurance`, `parent`, `shares`, `limited`).
+
+> **NLP & Computational Linguistics Bridge:** Pointwise Mutual Information (PMI)—the exact same mathematical quantity as corpus MI—is foundational to distributional semantics. Classic word embeddings like Word2Vec Skip-Gram with Negative Sampling (SGNS) implicitly factorize a shifted PMI matrix (Levy & Goldberg, 2014). Understanding MI's low-frequency bias also explains why NLP pipelines apply subsampling, smoothing, or minimum count thresholds when extracting multi-word expressions (MWEs) and training co-occurrence models.
+
+## 2. Beyond Lexical Co-Occurrence: Colligation, Semantic Preference & Discourse Prosody
+
+Before extending collocation to grammar, semantics, and attitude, keep two basic units distinct:
+- **Word form:** A word exactly as it appears in running text (e.g., `fighting`, `fought`).
+- **Lemma:** The base dictionary headword subsuming its inflectional variants (e.g., `fight`).
+
+Collocation sits at the lexical level, but words also form systematic co-occurrence patterns at three higher levels of abstraction:
+
+| Level | Definition | Course Examples | NLP / CompLing Parallel |
+| :--- | :--- | :--- | :--- |
+| **Collocation** | Habitual co-occurrence between specific lexical words/lemmas. | `tell – story`, `diamond – ring`, `love – affair` | MWE extraction, bigram/skip-gram PMI |
+| **Colligation** | Strong affinity between a word and a **grammatical class** (POS category). | `he` + **verbs**; `Mrs`/`Mr` + **proper nouns**; determiners + **nouns** | POS-conditioned n-grams, dependency templates |
+| **Semantic Preference** | Relation between a lemma/word-form and a **set of semantically related words** (Stubbs, 2001, p. 65). | `diamond` + **precious stones** (*pearl, ruby, sapphire*); `glass of` + **drinkable liquids** (*wine, sherry, champagne, beer, water, juice, brandy, milk, whisky, gin, vodka, cider, lager*) | Selectional preferences, semantic frame / slot filling |
+| **Discourse Prosody** | Co-occurrence with a related set of words/phrases that **expresses speaker attitude** (often hidden/evaluative; Stubbs, 2001, p. 65; cf. Bill Louw's semantic prosody). | **`CAUSE`** + **negative/unpleasant events** (general corpus: `problem(s)` 1,806, `damage` 1,519, `death(s)` 1,109, `concern` 598, `disease` 591, `cancer` 572, `pain` 514, `trouble` 471; environmental corpus: *blindness, cancer, damage, depletion, harm, loss, ozone, radiation, warning*) | Implicit sentiment analysis, connotation frames, stance detection |
+
+Notice how **`cause`** illustrates why corpus evidence outperforms intuition: dictionary definitions typically describe *cause* as a neutral verb ("to make something happen"), yet real-world usage overwhelmingly pairs it with undesirable outcomes (*accident, anger, chaos, crisis, doubt, hurt, suffering, upset*). Similarly, `happen` often carries a negative discourse prosody (*happen + UNPLEASANT THINGS*).
+
+## 3. Keywords, Diachronic Change & Multi-Methods
+
+### The Keyword Method
+
+A **keyword** in corpus linguistics is not simply a "topic tag" chosen by a human—it is a **statistical discovery**:
+
+1. Build two word frequency lists: typically a smaller **target (specialized) corpus** and a much larger **reference corpus** (or two comparable equal-sized corpora).
+2. Run a statistical comparison test—such as **chi-square ($\chi^2$)** or **log-likelihood ($G^2$)**—to identify words whose frequency in the target corpus is **statistically significantly higher** (positive keywords) or lower (negative keywords) than expected compared to the reference corpus.
+3. Apply practical safeguards:
+   - Set a **statistical significance cutoff** (or inspect the top `10`, `50`, or `100` keywords).
+   - Set a **minimum frequency threshold** (e.g., `>= 20` occurrences).
+   - Check **dispersion across texts** (e.g., occurring in at least `20` different texts) and inspect **concordances** to verify the keyword is genuinely characteristic of the corpus rather than concentrated in one paragraph of a single document.
+
+#### Four Common Categories of Keywords
+
+| Keyword Type | What It Reveals | Course Examples |
+| :--- | :--- | :--- |
+| **1. Proper nouns** | Who or where the texts are about. | `Clegg`, `Ghana` |
+| **2. Style & genre markers** | Register, formality, or historical era (often grammatical words). | `must`, `betwixt` |
+| **3. Spelling idiosyncrasies** | Regional or orthographic conventions (e.g., US vs. UK English). | `color` vs. `colour` |
+| **4. "Aboutness" words** | A telegraphic summary of the corpus's core themes. | `politics`, `recipe` |
+
+**Why keywords matter:** Human speakers are notoriously poor at predicting word frequencies accurately due to cognitive biases. Keywords provide **replicable, unbiased signposts** for linguistic, cultural, and discursive analysis.
+
+### Tracking Change Over Time & Lock Words (Baker, 2011)
+
+Keywords can be extended beyond two-corpus comparisons to study **diachronic language change**. Prof. Tony McEnery illustrates this with **Paul Baker (2011)**, *"Times may change but we'll always have money"*, which compares four matched corpora from the **Brown Family** of written, published British English:
+
+- **Corpora:** `1931`, `1961` (LOB), `1991`, and `2006` (built across Lancaster and Freiburg universities)—each `1 million` words (`500` samples of `2,000` words spanning news, general prose, academic writing, and fiction).
+- **Method:** Because Baker compared **four** corpora simultaneously rather than two, he used the **Coefficient of Variance** across very frequent words (`> 1,000` occurrences across all corpora) to identify words with the highest and lowest frequency variation over 75 years.
+
+| Trajectory (1931 → 2006) | Linguistic Categories & Examples | Cultural / Linguistic Interpretation |
+| :--- | :--- | :--- |
+| **Declining Most** | • Terms of address: `Mr`, `Mrs`, `sir`<br>• Stronger modal verbs: `shall`, `must`, `should`<br>• Longer forms: `cannot`, `upon`, `half` | • **Informalization** of British society<br>• **Democratization** (less imposition of strong obligation)<br>• **Densification** (replacing longer forms with compact ones) |
+| **Lock Words** *(locked in place)* | • Weaker modality: `can`, `could`, `would`<br>• *Wh-* words: `who`, `what`, `whether`, `where`<br>• Body parts: `hand`, `face`, `head`, `body`, `eyes`<br>• Core nouns: `life`, `world`, `government`, `money` | Enduring structural grammar and constant human/social preoccupations whose frequency stays remarkably steady across decades. |
+| **Increasing Most** | • Contracted forms: `it's`, `didn't`, `I'm`, `don't`<br>• Digits over spelled numbers: `34` vs. `thirty four`<br>• Social terms: `family`, `children`, `child`, `people`, `social`, `health`, `help` | • **Densification** (packing more information into fewer characters/words) & informalization<br>• Rising public discourse around health, welfare, and social life |
+
+In the lecture's 1931–2006 trend chart, three words epitomize these trajectories: **`Mrs`** steadily drops (from ~375 down to ~122), **`money`** remains flat as a classic lock word (~306–332), and **`health`** climbs sharply (from ~152 to nearly 500 by 2006).
+
+#### Case Study: `children` — Statistical Keyword Meets Social Salience
+
+`children` ranks among the **top 10 most increasing words** from 1931 to 2006, and concordances reveal a striking shift in framing:
+- **1931:** Typically appears inside traditional family groupings (*"women and children"*, *"men, women and children"*).
+- **2006 (and 1990s BNC):** Increasingly framed through **moral panics, safeguarding, and policy concerns** (*childhood obesity, paedophiles, poor literacy, poverty, knives, AIDS, adoption, protection from media advertising, parental smoking, asthma, safeguarding and promoting children's welfare*). Children are increasingly positioned as both **victims and threats**—illustrating how a statistical keyword can overlap with a socially prominent cultural keyword carrying interlocking, sometimes contradictory meanings.
+
+### Multi-Methods: Corpora as Part of a Toolbox
+
+Prof. McEnery concludes the lecture series with a crucial methodological reminder: **corpora can answer some questions exceptionally well, and others not at all.** Corpus linguistics should never be isolated from other linguistic, historical, or social-science methods. Think of corpus analysis as one powerful tool in a broader **multi-method toolbox** that meshes **quantitative scale** (patterns impossible to see by hand and eye alone) with **qualitative depth** (close reading of concordances, discourse analysis, ethnography, or experiments).
+
+> **NLP & Computational Linguistics Bridge:** Corpus keyword extraction directly parallels **TF-IDF**, **log-odds ratios with informative Dirichlet priors** (Monroe et al., 2008), and **diachronic lexical semantic change** benchmarks (e.g., SemEval-2020 Task 1). Dispersion filtering is especially valuable in NLP: a single outlier document can easily skew corpus-level TF-IDF or log-likelihood scores unless you also track document frequency.
+
+## 4. Association Measures & Collocation Networks in `#LancsBox X` (GraphColl)
+
+### Seven Criteria for Evaluating Collocations
+
+In `#LancsBox` **GraphColl** (Brezina, McEnery & Wattam, 2015; Gablasova, Brezina & McEnery, 2017), collocation is evaluated across **seven dimensions**:
+
+1. **Distance:** The collocation window/span (e.g., `L5, R5`).
+2. **Frequency:** How often the node and collocate co-occur ($O_{11}$).
+3. **Exclusivity:** How uniquely the collocate associates with the node relative to its frequency elsewhere.
+4. **Dispersion:** How evenly the collocation is distributed across texts and subcorpora.
+5. **Directionality (`Delta P`):** Whether the association is symmetrical or asymmetrical—does the node predict the collocate ($P(\text{collocate} \mid \text{node})$) as strongly as the collocate predicts the node ($P(\text{node} \mid \text{collocate})$)?
+6. **Type-token distribution:** Competition among different collocate types around the node.
+7. **Connectivity (Collocation Networks):** Expanding beyond **first-order collocates** around a single node to compute collocates of collocates (**second-order collocates**) and cross-associations across multiple nodes, revealing the broader semantic network of a discourse.
+
+### Reference Table: 14 Collocation Association Measures in GraphColl
+
+In a standard $2 \times 2$ contingency table for a node and candidate collocate, $O_{11}$ is the observed co-occurrence frequency, $E_{11}$ is the expected co-occurrence frequency by chance, $R_1, R_2$ are row totals, and $C_1, C_2$ are column totals:
+
+| ID | Statistic | Formula | Primary Profile |
+| :--- | :--- | :--- | :--- |
+| 1 | **Freq. of co-occurrence** | $O_{11}$ | Pure frequency (non-exclusive; surfaces function words) |
+| 2 | **MU** | $\frac{O_{11}}{E_{11}}$ | High exclusivity, favors infrequent pairs |
+| 3 | **MI (Mutual Information)** | $\log_2 \frac{O_{11}}{E_{11}}$ | High exclusivity, favors infrequent pairs (use freq. cutoff) |
+| 4 | **MI2** | $\log_2 \frac{O_{11}^2}{E_{11}}$ | Exclusive + balanced frequency |
+| 5 | **MI3** | $\log_2 \frac{O_{11}^3}{E_{11}}$ | Frequent + moderately exclusive |
+| 6 | **LL (Log-Likelihood)** | $2 \sum_{i,j} O_{ij} \log \frac{O_{ij}}{E_{ij}}$ | Significance-based; favors frequent, less exclusive pairs |
+| 7 | **Z-score** | $\frac{O_{11} - E_{11}}{\sqrt{E_{11}}}$ | Deviation from expected frequency |
+| 8 | **T-score** | $\frac{O_{11} - E_{11}}{\sqrt{O_{11}}}$ | Frequent + non-exclusive (high-frequency collocations) |
+| 9 | **DICE** | $\frac{2 \times O_{11}}{R_1 + C_1}$ | Exclusive + balanced frequency |
+| 10 | **LOG DICE** *(GraphColl default)* | $14 + \log_2 \frac{2 \times O_{11}}{R_1 + C_1}$ | Standardized (max 14), exclusive + balanced frequency; ideal across corpora of different sizes |
+| 11 | **LOG RATIO** | $\log_2 \frac{O_{11} \times R_2}{O_{21} \times R_1}$ | Effect-size ratio of relative frequencies |
+| 12 | **MS (Minimum Sensitivity)** | $\min\left(\frac{O_{11}}{C_1}, \frac{O_{11}}{R_1}\right)$ | Conservative bidirectional association |
+| 13 | **DELTA P** | $\frac{O_{11}}{R_1} - \frac{O_{21}}{R_2} \;;\; \frac{O_{11}}{C_1} - \frac{O_{12}}{C_2}$ | **Directional** (forward & backward predictive power) |
+| 14 | **Cohen's $d$** | $\frac{\text{Mean}_{\text{in window}} - \text{Mean}_{\text{outside window}}}{\text{pooled SD}}$ | Standardized effect size across texts |
+
+**Mapping Measures on Frequency vs. Exclusivity:**
+- **Exclusive & Infrequent:** `MU`, `MI`
+- **Exclusive & Balanced:** `DICE`, `LOG DICE`, `MI2`
+- **Frequent & Moderately Exclusive:** `MI3`
+- **Frequent & Non-Exclusive:** `LL`, `T-score`, `Raw Freq.`
+
+### Hands-On Walkthrough: GraphColl in `#LancsBox X`
+
+Prof. Vaclav Brezina demonstrates **GraphColl** on the **BNC2014 v2** corpus (`88,171` texts, ~`102M` words) using the search term **`imagination`**:
+
+1. **Search Summary:** `imagination` appears **`1,944` times** (`19` per million words) in `1,277 / 88,171` texts. Out of `4,543` co-occurring words in a default `5L–5R` window, **`34` qualify as collocates** under GraphColl's default filters (`Log Dice > 6`, `Freq > 5`).
+2. **Reading the Table & Quick Concordances:** Collocates are sorted by **Log Dice** by default (`captured` is #1 with `Log Dice = 8.8`, followed by `figment`). Hovering over any collocate displays quick concordance lines in context that can be copied (`Ctrl+C` / `Cmd+C`) directly into reports.
+3. **Reading the Collocation Graph (4 Visual Channels):**
+   - **Center:** The search **node** (`imagination`), acting like a magnet.
+   - **Distance (Edge Length):** Closer to the node = stronger association (`captured` and `figment` sit closest).
+   - **Left / Right Position:** Collocates appearing mostly before the node sit on the left (*vivid, overactive, stretch, lack, beyond*); collocates appearing mostly after sit on the right (*technologies, captured, invention*).
+   - **Circle Size:** Frequency of co-occurrence with the node.
+   - **Circle Color (Blue → Red):** Overall frequency of the collocate **anywhere in the corpus**. For example, `beyond` is red because it is a very frequent preposition throughout the corpus—making *beyond imagination* a frequent but non-exclusive pairing.
+4. **Switching Units & Filtering by POS:**
+   - Default unit is `word (lowercase)`, with options for case-sensitive words, `lemma`, `pos`, `sem`, etc.
+   - Switching to **`lemma`** groups inflections and attaches POS tags (e.g., `creativity_N`).
+   - Hover over the **Collocate** column header, click the filter icon, type **`_N`** (nouns) or **`_V`** (verbs), check the box, and click **Apply to all** to isolate grammatical collocations.
+5. **Building Multi-Node Collocation Networks:**
+   - Searching multiple terms in the same graph—e.g., `alcohol` and `[hw="drug" pos="N.*"]` (the noun lemma *drug/drugs*)—generates a **collocation network** with unique collocates at the top/bottom and **shared collocates** bridged in the middle.
+   - Clicking the **`i` (information)** icon opens a summary overview table listing all **`17` shared collocates** (*cannabis, drink, smoking, problems, booze, misuse, influence, illicit, reduce*, etc.) and their exact co-occurrence statistics with both nodes.
+
+## 5. Practical Lab: Worksheet 2 (`#LancsBox X` GraphColl)
+
+> **Setup:** Open `#LancsBox X` ([lancsbox.lancs.ac.uk](https://lancsbox.lancs.ac.uk/)), select the **BNC2014 v2** corpus, and open the **GraphColl** tool.
+
+### Task 1: Finding Collocates & Comparing Association Measures
+
+In GraphColl, **remove both default filters** (`Log Dice` and `Frequency`) by clicking the blue filter icons and selecting **`Delete from all`**. Search for each expression below, sort by **Log Dice**, **MI**, and **Freq. (collocation)**, and record the top collocate for each measure:
+
+1. `alcohol`
+2. `sex`
+3. `[hw="drug" pos="N.*"]` *(CQL query for noun forms of "drug")*
+4. `FOOD` *(smart search for the semantic category of food)*
+
+> **Reflection Tip:** Notice any bizarre top MI results? Inspect their corpus frequencies—even a massive MI score is rarely meaningful if a token occurs only once or twice in the entire corpus. Re-apply frequency filters to see how cleanly noise disappears.
+
+&lt;details&gt;
+&lt;summary&gt;&lt;strong&gt;Click to reveal Task 1 Answers (BNC2014 v2)&lt;/strong&gt;&lt;/summary&gt;
+
+| Search Term | Top Log Dice Collocate | Top MI Collocate (Unfiltered) | Most Frequent Collocate |
+| :--- | :--- | :--- | :--- |
+| `alcohol` | `consumption` | `teetotalers` | `and` |
+| `sex` | `sex` | `flowerpot/boiler/suv`, `cumulative`, `gjm` *(etc.)* | `the` |
+| `[hw="drug" pos="N.*"]` | `alcohol` | `&investigational` | `the` |
+| `FOOD` | `and` | `gene-support` | `the` |
+
+**Why these results happen:** Without a frequency floor, **MI** elevates ultra-rare tokens, typos, and tokenization artifacts (`&investigational`, `flowerpot/boiler/suv`). **Raw frequency** surfaces function words (`the`, `and`). **Log Dice** surfaces meaningful, balanced collocates (`alcohol – consumption`, `drug – alcohol`).
+
+&lt;/details&gt;
+
+### Task 2: Interpreting Collocation Graphs (`alcohol`)
+
+Reset all filters by removing all graphs and starting a new search so the **default filters (`Frequency > 5` & `Log Dice > 6`)** are active.
+
+- **2a.** Before searching, list at least five words you personally associate with `alcohol`.
+- **2b.** Search for `alcohol` in GraphColl (default `word (lowercase)`, Log Dice). Which of your 2a associations appear in the graph?
+- **2c.** Change the unit setting in the top bar from `word (lowercase)` to `lemma`. How does the graph change?
+- **2d.** Click the filter icon on the `Collocate` column, type `_N`, check the box, and click `Apply to all` so only noun lemmas appear. Sort by `Freq (collocation)`. What are the **five most frequent nouns** associated with `alcohol`, and how often do they co-occur? *(Optional: right-click `Freq (collocation)` and assign it to `Edge length` to pull the most frequent nouns closest to the node.)*
+
+&lt;details&gt;
+&lt;summary&gt;&lt;strong&gt;Click to reveal Task 2 Answers&lt;/strong&gt;&lt;/summary&gt;
+
+- **2b.** Typical top collocates appearing in the BNC2014 graph include: `consumption`, `smoking`, `tobacco`, `alcohol`, `drugs`, `drinking`, `intake`, `drug`, `abuse`, `misuse`, etc.
+- **2c.** POS labels (e.g., `_N`, `_V`) are added to each lemma. Words that function as multiple parts of speech—such as `drink`, `abuse`, and `ban`—now split into separate noun vs. verb items in both the table and the graph.
+- **2d.** Five most frequent noun lemmas co-occurring with `alcohol` in BNC2014:
+  1. **`Drug`** (`274`)
+  2. **`Consumption`** (`198`)
+  3. **`Alcohol`** (`110`)
+  4. **`Use`** (`103`)
+  5. **`Tobacco`** (`96`)
+
+&lt;/details&gt;
+
+### Task 3: Creating & Interpreting Collocation Networks
+
+Reset all settings and switch the unit back to **`word (lowercase)`** with default filters (`Frequency > 5`, `Log Dice > 6`). In the same GraphColl workspace, search first for `alcohol` and then for `[hw="drug" pos="N.*"]`.
+
+- **3a.** Record the number of **collocate candidates** (top number) and **collocates matching statistical criteria** (bottom highlighted number) for each node.
+- **3b.** Examine the **shared collocates** in the center of the network and open the overview table via the **`i`** icon. How many shared collocates are there, and what semantic/thematic contexts do they fall into?
+- **3c.** Interpret your findings from a corpus-based discourse analysis perspective: what discourses around alcohol and drug use appear in BNC2014, and what does this suggest about British society?
+
+&lt;details&gt;
+&lt;summary&gt;&lt;strong&gt;Click to reveal Task 3 Answers&lt;/strong&gt;&lt;/summary&gt;
+
+- **3a.** Collocate counts in BNC2014:
+
+| Search Term | Collocate Candidates | Collocates Matching Statistical Criteria |
+| :--- | :---: | :---: |
+| `alcohol` | `6,354` | `93` |
+| `[hw="drug" pos="N.*"]` | `13,927` | `144` |
+
+- **3b.** There are **`17` shared collocates**, clustering into four clear themes:
+  - **Consumption:** `drink`, `drinking`, `smoking`
+  - **Morality / legality:** `illicit`, `misuse`
+  - **Specific substances:** `alcohol`, `cannabis`, `booze`, `cocaine`
+  - **Addiction / harm / intervention:** `abuse`, `use`, `addiction`, `misuse`, `problems`, `reduce`
+- **3c.** The shared network highlights a strong public discourse centered on **substance abuse, addiction, and harm reduction** rather than purely recreational use. Because alcohol co-occurs tightly alongside illicit substances (`cannabis`, `cocaine`), British public discourse treats alcohol and drugs within a connected framework of social/health problems—indicating both that substance misuse is a prominent concern and that it is openly acknowledged and discussed.
+
+&lt;/details&gt;
+
+## 6. Statistics Meets Corpus Linguistics
+
+In Step 2.19, Prof. Vaclav Brezina introduces how statistics underpins corpus linguistics as an empirical science. Two complementary definitions frame the field:
+- **Formal (Diggle & Chetwynd):** *"Statistics is a science of collecting and interpreting data."*
+- **Practical (Brezina):** *"Statistics is a discipline which helps us make sense of quantitative data."*
+
+### Three Core Things Statistics Does
+
+1. **Generalize (Averages):** Instead of listing every observation—e.g., adjective frequencies across `11` randomly sampled British fiction writers in the BNC—we summarize the group with a single representative value:
+   - **Mean:** Sum of all values divided by the number of observations (`591.41` in the lecture dataset).
+   - **Median:** The middle value when observations are sorted (`567` in the lecture dataset), which is robust to extreme outliers.
+2. **Find Relationships (Correlation & Regression):** Plotting adjective frequencies (x-axis) against verb frequencies (y-axis) for British fiction writers and fitting a **regression line** reveals an **inversely proportional relationship**—writers who use more adjectives tend to use fewer verbs, and vice versa.
+3. **Build Models:** Models use tractable mathematical equations to approximate complex real-world phenomena. For example, approximating the area of Great Britain geometrically—rectangle (poor fit), circle (poor fit), **triangle** (best fit: $\text{Area} = \frac{\text{base} \times \text{height}}{2} \approx 234,000\text{ km}^2$)—gets remarkably close to reality. Models are never perfect, but they capture essential structure in messy linguistic data.
+
+### Descriptive vs. Inferential Statistics & the Four Levels of Analysis
+
+| Level | Statistical Area | Core Question | Typical Tools / Outputs |
+| :--- | :--- | :--- | :--- |
+| **1. Data Exploration** | Descriptive | *What are the main tendencies and patterns in the data?* | Frequencies, dispersion, means, medians, standard deviations, collocations, visualizations (e.g., **geo-mapping** travel destinations in the BNC: *London* #1, UK cities, *Paris*, *Rome*, *New York*) |
+| **2. Evidence Against Chance** | Inferential | *Is the observed difference due to chance, or does it generalize to the population?* | Statistical tests (t-test, ANOVA, $\chi^2$, log-likelihood), **$p$-values**, **95% confidence intervals** |
+| **3. Magnitude of Effect** | Effect Sizes | *How large is the difference in standardized terms?* | **Cohen's $d$**, correlation **$r$**, Log Ratio |
+| **4. Interpretation** | Linguistic & Social Theory | *Is the effect linguistically and socially meaningful?* | Qualitative concordance reading, sociolinguistic / discourse theory |
+
+### Hypothesis Testing, $p$-Values & Confidence Intervals
+
+Suppose we test the sociolinguistic hypothesis ($H_1$) that men and women use a linguistic feature differently:
+1. Formulate the **null hypothesis ($H_0$):** *There is no difference between how men and women use the feature.*
+2. Collect data (e.g., male corpus = `16`, female corpus = `14`) and run an appropriate statistical test.
+3. Interpret the **$p$-value**—the probability of observing results at least as extreme as yours **if $H_0$ were true**:
+   - **$p < 0.05$ (5% cutoff):** Statistically significant evidence to **reject $H_0$**.
+   - **$p \ge 0.05$:** Not enough evidence to reject $H_0$. Crucially, **we never "accept" $H_0$**—we simply lack sufficient evidence and may need more data.
+4. **Visualizing Inference with 95% Confidence Interval Error Bars:**
+   - **No overlap** between two corpora's 95% CI error bars → guaranteed statistically significant difference.
+   - **Large overlap** → not statistically significant.
+   - **Small overlap** → run a formal statistical test to confirm.
+
+> **Crucial Takeaway for NLP Researchers:** **Statistical significance** ($p$-value), **practical importance** (effect size), and **linguistic meaningfulness** are **three separate dimensions**. On massive modern corpora (100M+ tokens), tiny, trivial differences routinely achieve $p < 0.001$—always report effect sizes and dispersion alongside $p$-values!
+
+## 7. Perspectives from the Field (Practitioner Interviews)
+
+### Prof. Geoffrey Leech: From Filing Cabinets to LOB, CLAWS & the BNC
+
+In an inspiring historical conversation recorded shortly before his passing in August 2014 ([Geoffrey Leech Memorial Website](http://wp.lancs.ac.uk/geoffreyleech/)), Prof. Leech traces the birth of modern corpus linguistics and statistical NLP:
+
+- **1960s Pre-Computer Corpora (UCL):** Senior colleague **Randolph Quirk** launched the *Survey of English Usage*, recording spontaneous speech on reel-to-reel tape (transcribed by **Jan Svartvik** and **Sidney Greenbaum**; colleagues included **David Crystal** and **Norman Fairclough**) and storing the entire paper corpus in **fireproof metal cabinets**—feeding into *A Grammar of Contemporary English*.
+- **Building the LOB Corpus (1970s):** Inspired by **Nelson Francis** and **Henry Kučera's** 1M-word American **Brown Corpus**, Leech and colleagues at Lancaster set out to build a matching 1M-word British corpus. After copyright hurdles with 500 publishers and exhausting a £3,200 Longman grant, Norwegian scholar **Stig Johansson** (Oslo) and computational specialist **Knut Hofland** (Bergen) joined forces—creating the **Lancaster–Oslo–Bergen (LOB)** corpus and founding **ICAME** (*International Computer Archive of Modern English*).
+- **The Statistical Turn in NLP (`CLAWS`):** Using the tagged Brown Corpus (borrowed on magnetic tape from Francis and Kučera) as a **training corpus**, Leech, **Roger Garside**, and **Ian Marshall** built **CLAWS**. Moving from Greene and Rubin's ~70%-accurate rule-based **TAGGIT** to a **probabilistic/hybrid tagger** boosted POS-tagging accuracy to **~96%**, helping spark the statistical revolution in NLP (documented in *The Computational Analysis of English*, 1987) and leading to collaboration with **Fred Jelinek's** speech/MT group at IBM.
+- **The British National Corpus (1991–1995):** A landmark industry–university collaboration (Oxford University Press, Lancaster University for annotation, Longman for spoken data) producing 100M words—including 10M words of transcribed spontaneous speech.
+
+### Prof. Michael Hoey: Lexical Priming & Collocation in the Mind
+
+In his interview ([Michael Hoey Obituary](https://news.liverpool.ac.uk/2021/09/15/obituary-emeritus-professor-michael-hoey/)), Prof. Michael Hoey (*Lexical Priming: A New Theory of Words and Language*, Routledge, 2005) asks a deeper question: *Why do words collocate in the first place?*
+
+- **From Statistics to Psychology:** No corpus represents any single human's exact linguistic experience, yet corpora simulate the cumulative exposure that shapes our mental lexicon. Hoey defines collocation as a **psychological phenomenon**—the product of **memories of how language has occurred to us**—for which corpus statistics provide empirical evidence.
+- **Semantic & Repetition Priming:** Psycholinguistic reaction-time experiments (dating to the 1970s) show that seeing `cow` speeds up recognition of `milk`, whereas `horse` slows down `milk` (in Western cultures, though not in Mongolia—proving priming is cultural/experiential). In **repetition priming**, even an arbitrary pair (`onion` → `scarlet`) speeds up recognition on later encounters, showing we store encountered word strings rather than immediately discarding exact wording into abstract rules.
+- **Everyday Evidence of Priming:**
+  - Explaining fluency on the fly, plagiarism detection, literary allusion, and long-distance lexical cohesion (e.g., Julian Barnes's *Flaubert's Parrot*).
+  - **Subconscious collocation:** A Liverpool schoolboy who insisted he had never heard the word `threadbare` still wrote `carpet` as his very first association—its top corpus collocate.
+  - **Pragmatic priming in childhood:** Hoey's two-and-a-half-year-old grandson learned to push away books he disliked by saying *"maybe later"*—having absorbed both the collocation and its pragmatic meaning (a polite "no") from his father.
+- **Language Learning Implication:** Echoing Krashen's distinction between *knowing a language* (subconscious priming) and *knowing about a language* (explicit grammar/translation rules), over-analytical grammar-translation instruction can hinder spoken fluency when learners lack spoken priming.
+
+## 8. Knowledge Check & Week 2 Discussion Exercise
+
+### Self-Check Quiz (10 Questions)
+
+Test your understanding of Week 2 concepts before expanding the answer key:
+
+1. **What is collocation (a refined definition)?**
+   - A) Random variation among words.
+   - B) Systematic co-occurrence relationships between words in use.
+   - C) A statistic that compares the co-occurrence of two words.
+   - D) Equivalence of meaning of two or more words.
+2. **Which of these is a prototypical example of a collocation?**
+   - A) `tell – story`
+   - B) `surprisingly – unsurprisingly`
+   - C) `a – the`
+   - D) `help – aid`
+3. **What is a colligation?**
+   - A) A strong affinity of a word for another word.
+   - B) A strong affinity of a word for a grammatical class.
+   - C) A statistic that compares the co-occurrence of two words.
+   - D) A grammatical category of a word.
+4. **Which of these is an example of a colligation?**
+   - A) `telephone – operator`
+   - B) `Mr – proper noun`
+   - C) `back – front`
+   - D) `SUBJECT – VERB – OBJECT`
+5. **What is a semantic preference?**
+   - A) A relationship between a word and a set of other words that form a semantic category.
+   - B) A relationship between a word and a set of other words that do not form a semantic category.
+   - C) A relationship between a word and other words that form a grammatical category.
+   - D) A relationship between a word and a set of other words that do not form a grammatical category.
+6. **Which of these is an example of semantic preference?**
+   - A) `He – verb`
+   - B) `DRINKABLE LIQUIDS – PRECIOUS STONES`
+   - C) `corpus – linguistics`
+   - D) `glass of – DRINKABLE LIQUIDS`
+7. **What is discourse prosody?**
+   - A) Collocations that reveal speaker socio-economic status.
+   - B) The way that words in a corpus can collocate with a related set of words or phrases, often revealing (hidden) attitudes.
+   - C) Intonation patterns in speech.
+   - D) Two words that do not go together.
+8. **Which of these is an example of discourse prosody?**
+   - A) `New – York`
+   - B) `happen – PRECIOUS STONES`
+   - C) `happen – UNPLEASANT THINGS`
+   - D) `hair – LENGTH`
+9. **What is the keyword method?**
+   - A) A method of identifying words that are statistically significantly more frequent in one corpus as compared with another corpus.
+   - B) A method of identifying words that speakers find important in a corpus.
+   - C) A method of identifying words that are 'key' for a particular corpus.
+   - D) A statistical procedure which identifies words which co-occur with other words.
+10. **What is a lock word?**
+    - A) A type of a keyword.
+    - B) A word that has more or less the same frequency over time.
+    - C) A word that steadily becomes more frequent.
+    - D) A word that steadily becomes less frequent.
+
+&lt;details&gt;
+&lt;summary&gt;&lt;strong&gt;Click to reveal Quiz Answer Key &amp; Explanations&lt;/strong&gt;&lt;/summary&gt;
+
+1. **B** — Collocation is the systematic co-occurrence relationship between words in use (statistics merely operationalize/measure it).
+2. **A** — `tell – story` is a classic lexical collocation; `a – the` are function words, `help – aid` are synonyms, and `surprisingly – unsurprisingly` are antonyms.
+3. **B** — Colligation captures a word's affinity for a grammatical category (POS class) rather than a specific lexical word.
+4. **B** — `Mr – proper noun` pairs a specific word with a grammatical class.
+5. **A** — Semantic preference links a word/lemma to a set of words forming a semantic category (Stubbs, 2001).
+6. **D** — `glass of – DRINKABLE LIQUIDS` (*wine, water, beer, juice, milk...*).
+7. **B** — Discourse prosody reveals evaluative or hidden speaker attitudes through habitual collocation patterns.
+8. **C** — `happen – UNPLEASANT THINGS` reflects an evaluative negative prosody (just like `cause`).
+9. **A** — The keyword method statistically compares word frequencies across two corpora (e.g., via chi-square or log-likelihood).
+10. **B** — Lock words remain steady ("locked in place") in frequency across diachronic time periods (Baker, 2011).
+
+&lt;/details&gt;
+
+### Week 2 Discussion Exercise: Testing Intuition Against Corpus Evidence
+
+Revisit the two dictionary definitions you wrote in the Warm-Up Activity for **`diamond`** and **`cause`**:
+1. How well did your definitions capture real-world usage compared to the BNC collocates (e.g., `diamond – tricks`, `jubilee`, `atoms`, and the overwhelmingly negative discourse prosody of `cause`)?
+2. How does this gap between human introspection and empirical corpus evidence affect how we design lexicons, annotation guidelines, or evaluation benchmarks in NLP?
+
+## 9. Quick Glossary, Readings & Resources
+
+### Quick Glossary
+
+| Term | Concise Definition |
+| :--- | :--- |
+| **Collocation** | Systematic, statistically identifiable co-occurrence of words in text and discourse. |
+| **Node / Span** | The target search word (**node**) and the window of surrounding words (**span**, e.g., `5L–5R`) examined for collocates. |
+| **Association Measure** | A statistic (e.g., `MI`, `Log Dice`, `LL`, `t-score`, `Delta P`) quantifying collocation strength by balancing frequency and exclusivity. |
+| **Colligation** | Strong co-occurrence affinity between a word and a grammatical class (e.g., `Mrs` + proper noun). |
+| **Semantic Preference** | Co-occurrence between a word/lemma and a set of semantically related words (e.g., `glass of` + drinkable liquids). |
+| **Discourse Prosody** | Evaluative or attitudinal meaning carried by a word's habitual collocational environment (e.g., `cause` + negative events). |
+| **Keyword** | A word whose frequency is statistically significantly higher (or lower) in a target corpus than in a reference corpus. |
+| **Lock Word** | A frequent word whose usage remains steady ("locked in place") across diachronic corpora over time. |
+| **Collocation Network** | A graph linking a node to its first-order collocates, second-order collocates, and cross-associations with other nodes. |
+| **Lexical Priming** | Hoey's psycholinguistic theory that every encounter with a word primes our memory for its collocates, grammar, and pragmatics. |
+| **Effect Size** | A standardized measure (e.g., Cohen's $d$, $r$, Log Ratio) quantifying the *magnitude* of a difference, distinct from a $p$-value. |
+
+### Core & Further Readings
+
+- **Core Reading 1 (Collocation Measures):** Gablasova, D., Brezina, V., & McEnery, T. (2017). [Collocations in Corpus-Based Language Learning Research: Identifying, Comparing, and Interpreting the Evidence](https://onlinelibrary.wiley.com/doi/abs/10.1111/lang.12225). *Language Learning*, 67(S1), 155–179. ([Full text link](http://onlinelibrary.wiley.com/doi/10.1111/lang.12225/full))
+- **Core Reading 2 (Diachronic Variation):** Baker, P. (2010). Chapter 3: [Diachronic Variation](https://www.lancaster.ac.uk/users/moocs/corpus/publications/diachronic-variation.pdf), in *Sociolinguistics and Corpus Linguistics*. Edinburgh University Press.
+- **Collocation Networks:** Brezina, V., McEnery, T., & Wattam, S. (2015). [Collocations in context: A new perspective on collocation networks](http://www.jbe-platform.com/content/journals/10.1075/ijcl.20.2.01bre). *International Journal of Corpus Linguistics*, 20(2), 139–173.
+- **Diachronic Keywords & Lock Words:** Baker, P. (2011). 'Times may change but we'll always have money.' *Journal of English Linguistics*, 4(1), 65–88.
+- **Wordlists & Keywords:** Archer, D. (Ed.) (2009). *What's in a Word-list?* Ashgate.
+- **Lexical Priming:** Hoey, M. (2005). *Lexical Priming: A New Theory of Words and Language*. Routledge.
+- **Advanced Reading 1:** McEnery, T., & Wilson, A. (2001). Chapter 1 of [*Corpus Linguistics*](https://www.lancaster.ac.uk/users/moocs/corpus/publications/corpus-linguistics.pdf). Edinburgh University Press.
+- **Advanced Reading 2:** Buchstaller, I. (2011). ['Quotations across the generations: A multivariate analysis of speech and thought introducers across 5 decades of Tyneside speech'](https://www.lancaster.ac.uk/users/moocs/corpus/publications/buchstaller.pdf). *Corpus Linguistics and Linguistic Theory*, 7(1), 59–92. ([DOI: 10.1515/cllt.2011.004](http://www.degruyter.com/view/j/cllt.2011.7.issue-1/cllt.2011.004/cllt.2011.004.xml))
+- **Multilingual Collocation Readings (Spanish & Portuguese):**
+  - Alonso, M. [Hacia una definición del concepto de colocación: de J. R. Firth a I. A. Mel'čuk](http://ruc.udc.es/dspace/bitstream/handle/2183/5383/RL_1-1.pdf?sequence=1)
+  - Corpas, G. [En torno al concepto de colocación](http://www.euskaltzaindia.eus/dok/euskera/11643.pdf)
+  - Mendes, A., & Antunes, S. (2016). [Collocations in Portuguese: A corpus-based approach to lexical patterns](http://repositorio.ul.pt/bitstream/10451/30691/1/Mendes_Antunes_collocations_cross_draft_2016.pdf). Helsinki: Société Néophilologique, pp. 141–166.
+  - Mota, M. A. (2005). Variação e Mudança linguística, ainda e sempre. *Actas do XX Encontro Nacional da APL*, Lisboa, pp. 127–138; Pereira, L. A. (1994). *Como se combinam as palavras?* Lisboa, FLUL.
+
+### Tools, Optional Videos & Lancaster Programmes
+
+- **Software & Guide:** [`#LancsBox X` & User Guide](https://lancsbox.lancs.ac.uk/) | [ESRC CASS](https://cass.lancs.ac.uk/)
+- **Optional Research Talks (Step 2.18):**
+  - [Geoffrey Leech — History of Corpus Linguistics](https://www.lancaster.ac.uk/users/moocs/corpus/people/leech-wk1/index.htm)
+  - [Richard Xiao — Comparable and parallel corpora](https://www.lancaster.ac.uk/users/moocs/corpus/people/xiao-wk1a/index.htm)
+  - [Richard Xiao — Translation universal hypotheses re-evaluated from the Chinese perspective](https://www.lancaster.ac.uk/users/moocs/corpus/people/xiao-wk1b/index.htm)
+- **Tributes & Postgraduate Study:** [Geoffrey Leech Memorial Website](http://wp.lancs.ac.uk/geoffreyleech/) | [Michael Hoey Obituary](https://news.liverpool.ac.uk/2021/09/15/obituary-emeritus-professor-michael-hoey/) | Lancaster Distance [MA Programme](https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/corpus-linguistics-distance-ma) & [PGCert](https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/corpus-linguistics-distance-pgcert/)
 # 📚 Corpus Linguistics: Method, Analysis, Interpretation (Week 2)
 
 *Course delivered by Lancaster University (ESRC Centre for Corpus Approaches to Social Science — CASS)*
